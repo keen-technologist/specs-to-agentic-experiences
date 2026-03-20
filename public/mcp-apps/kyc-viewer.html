@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KYC Verification — TrustVerify</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fefce8; color: #422006; padding: 20px; }
+    .header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #fde68a; }
+    .logo { width: 32px; height: 32px; background: #d97706; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; color: white; }
+    .title { font-size: 16px; font-weight: 600; }
+    .vendor { font-size: 11px; color: #92400e; }
+    .status-card { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .status-label { font-size: 12px; color: #92400e; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .status-value { font-size: 20px; font-weight: 700; color: #d97706; }
+    .field { padding: 10px 0; border-bottom: 1px solid #fef3c7; font-size: 13px; }
+    .field-label { color: #92400e; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .field-value { font-weight: 500; margin-top: 2px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">TV</div>
+    <div>
+      <div class="title">KYC Verification Portal</div>
+      <div class="vendor">TrustVerify — External KYC Provider</div>
+    </div>
+  </div>
+  <div class="status-card">
+    <div class="status-label">Verification Status</div>
+    <div class="status-value">PENDING <span class="badge">Enhanced Due Diligence Required</span></div>
+  </div>
+  <div class="field">
+    <div class="field-label">Entity Name</div>
+    <div class="field-value">Offshore Holdings Ltd</div>
+  </div>
+  <div class="field">
+    <div class="field-label">Jurisdiction</div>
+    <div class="field-value">Cayman Islands</div>
+  </div>
+  <div class="field">
+    <div class="field-label">Risk Level</div>
+    <div class="field-value">HIGH — Politically Exposed Person (PEP) screening required</div>
+  </div>
+  <div class="field">
+    <div class="field-label">Documents</div>
+    <div class="field-value">Certificate of Incorporation — <span class="badge">Not Verified</span></div>
+  </div>
+  <div class="field">
+    <div class="field-label">Beneficial Ownership</div>
+    <div class="field-value">Ultimate beneficial owner not yet identified</div>
+  </div>
+</body>
+</html>
