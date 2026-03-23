@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Executive Risk Report</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 36px 40px;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────── */
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    .report-header .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.3px;
+    }
+    .brand-text p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .report-meta {
+      text-align: right;
+    }
+    .report-meta .date-badge {
+      display: inline-block;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .report-meta .date-badge span {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    .report-meta .classification {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #ef4444;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── SECTION TITLES ──────────────────────────────────── */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    /* ── METRIC CARDS ────────────────────────────────────── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .metric-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .metric-card.blue::before   { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+    .metric-card.red::before    { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .metric-card.amber::before  { background: linear-gradient(90deg, #f59e0b, #eab308); }
+    .metric-card.green::before  { background: linear-gradient(90deg, #10b981, #06b6d4); }
+
+    .metric-label {
+      font-size: 11px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .metric-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #f1f5f9;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .metric-value.danger { color: #ef4444; }
+    .metric-value.warning { color: #f59e0b; }
+    .metric-value.success { color: #10b981; }
+
+    .metric-sub {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .metric-icon {
+      position: absolute;
+      top: 18px; right: 18px;
+      font-size: 22px;
+      opacity: 0.25;
+    }
+
+    /* ── ALERT BANNER ────────────────────────────────────── */
+    .alert-banner {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-left: 4px solid #ef4444;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      color: #fca5a5;
+    }
+    .alert-banner strong { color: #ef4444; }
+
+    /* ── TABLE ───────────────────────────────────────────── */
+    .table-wrapper {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 36px;
+    }
+    .table-header-bar {
+      padding: 18px 22px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .table-header-bar h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .table-header-bar .count-badge {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead th {
+      background: #0f172a;
+      padding: 12px 18px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #334155;
+    }
+    tbody tr {
+      border-bottom: 1px solid #1a2540;
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(99, 102, 241, 0.05); }
+    tbody td {
+      padding: 14px 18px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      vertical-align: middle;
+    }
+
+    .txn-id {
+      font-family: 'Courier New', monospace;
+      color: #818cf8;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .merchant-name {
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .amount {
+      font-weight: 700;
+      color: #fbbf24;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Risk Score Pill */
+    .risk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .risk-pill.critical {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .risk-pill.high {
+      background: rgba(249, 115, 22, 0.15);
+      color: #fb923c;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+    .risk-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .status-badge.pending       { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .status-badge.under_review  { background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.3); }
+    .status-badge.flagged       { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+    /* Country flag placeholder */
+    .country-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .country-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #475569;
+      flex-shrink: 0;
+    }
+
+    /* ── RISK BAR MINI ───────────────────────────────────── */
+    .risk-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .risk-bar-bg {
+      flex: 1;
+      height: 5px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 60px;
+    }
+    .risk-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .risk-score-num {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 26px;
+      text-align: right;
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────── */
+    .report-footer {
+      border-top: 1px solid #334155;
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .footer-left { line-height: 1.6; }
+    .footer-right { text-align: right; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <!-- ── HEADER ── -->
+  <div class="report-header">
+    <div class="brand">
+      <div class="brand-icon">🏦</div>
+      <div class="brand-text">
+        <h1>Executive Risk Report</h1>
+        <p>Transaction Intelligence &amp; Compliance Division</p>
+      </div>
+    </div>
+    <div class="report-meta">
+      <div class="date-badge">Report Date: <span>March 18, 2026</span></div>
+      <div class="classification">⚠ Confidential — Internal Use Only</div>
+    </div>
+  </div>
+
+  <!-- ── SUMMARY METRICS ── -->
+  <div class="section-title">Summary Metrics</div>
+  <div class="metrics-grid">
+
+    <div class="metric-card blue">
+      <div class="metric-icon">📋</div>
+      <div class="metric-label">Total Transactions</div>
+      <div class="metric-value">12</div>
+      <div class="metric-sub">Period: Mar 13 – Mar 18, 2026</div>
+    </div>
+
+    <div class="metric-card red">
+      <div class="metric-icon">🚩</div>
+      <div class="metric-label">Flagged Transactions</div>
+      <div class="metric-value danger">3</div>
+      <div class="metric-sub">25% of total volume</div>
+    </div>
+
+    <div class="metric-card amber">
+      <div class="metric-icon">⚠️</div>
+      <div class="metric-label">High-Risk Transactions</div>
+      <div class="metric-value warning">6</div>
+      <div class="metric-sub">Risk score &gt; 75</div>
+    </div>
+
+    <div class="metric-card green">
+      <div class="metric-icon">💰</div>
+      <div class="metric-label">Total Exposure (High-Risk)</div>
+      <div class="metric-value warning">$261,450</div>
+      <div class="metric-sub">Across 6 suspicious transactions</div>
+    </div>
+
+  </div>
+
+  <!-- ── ALERT BANNER ── -->
+  <div class="alert-banner">
+    <span style="font-size:18px;">🔴</span>
+    <div>
+      <strong>Elevated Risk Alert:</strong> 6 transactions exceed the risk threshold of 75. Combined exposure of <strong>$261,450</strong> spans high-risk jurisdictions including the Cayman Islands, Panama, British Virgin Islands, and Nigeria. Immediate review is recommended.
+    </div>
+  </div>
+
+  <!-- ── HIGH-RISK TRANSACTIONS TABLE ── -->
+  <div class="table-wrapper">
+    <div class="table-header-bar">
+      <h2>🔍 High-Risk Transactions — Risk Score &gt; 75</h2>
+      <span class="count-badge">6 Records</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Transaction ID</th>
+          <th>Merchant</th>
+          <th>Amount (USD)</th>
+          <th>Country</th>
+          <th>Risk Score</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- TXN-003 | Risk 95 -->
+        <tr>
+          <td class="txn-id">TXN-003</td>
+          <td class="merchant-name">Unknown Shell Corp</td>
+          <td class="amount">$78,500.00</td>
+          <td>
+            <div class="country-cell">
+              <div class="country-dot" style="background:#ef4444;"></div>
+              Panama
+            </div>
+          </td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg">
+                <div class="risk-bar-fill" style="width:95%; background:linear-gradient(90deg,#ef4444,#dc2626);"></div>
+              </div>
+              <span class="risk-score-num" style="color:#ef4444;">95</span>
+            </div>
+          </td>
+          <td><span class="status-badge pending">Pending</span></td>
+        </tr>
+
+        <!-- TXN-001 | Risk 92 -->
+        <tr>
+          <td class="txn-id">TXN-001</td>
+          <td class="merchant-name">Offshore Holdings Ltd</td>
+          <td class="amount">$45,200.00</td>
+          <td>
+            <div class="country-cell">
+              <div class="country-dot" style="background:#ef4444;"></div>
+              Cayman Islands
+            </div>
+          </td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg">
+                <div class="risk-bar-fill" style="width:92%; background:linear-gradient(90deg,#ef4444,#dc2626);"></div>
+              </div>
+              <span class="risk-score-num" style="color:#ef4444;">92</span>
+            </div>
+          </td>
+          <td><span class="status-badge under_review">Under Review</span></td>
+        </tr>
+
+        <!-- TXN-011 | Risk 89 -->
+        <tr>
+          <td class="txn-id">TXN-011</td>
+          <td class="merchant-name">Phantom Consulting LLC</td>
+          <td class="amount">$62,000.00</td>
+          <td>
+            <div class="country-cell">
+              <div class="country-dot" style="background:#f97316;"></div>
+              British Virgin Islands
+            </div>
+          </td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg">
+                <div class="risk-bar-fill" style="width:89%; background:linear-gradient(90deg,#f97316,#ea580c);"></div>
+              </div>
+              <span class="risk-score-num" style="color:#f97316;">89</span>
+            </div>
+          </td>
+          <td><span class="status-badge under_review">Under Review</span></td>
+        </tr>
+
+        <!-- TXN-002 | Risk 88 -->
+        <tr>
+          <td class="txn-id">TXN-002</td>
+          <td class="merchant-name">CryptoExchange Pro</td>
+          <td class="amount">$12,750.00</td>
+          <td>
+            <div class="country-cell">
+              <div class="country-dot" style="background:#f97316;"></div>
+              Singapore
+            </div>
+          </td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg">
+                <div class="risk-bar-fill" style="width:88%; background:linear-gradient(90deg,#f97316,#ea580c);"></div>
+              </div>
+              <span class="risk-score-num" style="color:#f97316;">88</span>
+            </div>
+          </td>
+          <td><span class="status-badge pending">Pending</span></td>
+        </tr>
+
+        <!-- TXN-009 | Risk 82 -->
+        <tr>
+          <td class="txn-id">TXN-009</td>
+          <td class="merchant-name">Gemstone Traders Intl</td>
+          <td class="amount">$34,100.00</td>
+          <td>
+            <div class="country-cell">
+              <div class="country-dot" style="background:#f59e0b;"></div>
+              South Africa
+            </div>
+          </td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg">
+                <div class="risk-bar-fill" style="width:82%; background:linear-gradient(90deg,#f59e0b,#d97706);"></div>
+              </div>
+              <span class="risk-score-num" style="color:#f59e0b;">82</span>
+            </div>
+          </td>
+          <td><span class="status-badge pending">Pending</span></td>
+        </tr>
+
+        <!-- TXN-006 | Risk 78 -->
+        <tr>
+          <td class="txn-id">TXN-006</td>
+          <td class="merchant-name">Rapid Money Transfer</td>
+          <td class="amount">$28,900.00</td>
+          <td>
+            <div class="country-cell">
+              <div class="country-dot" style="background:#f59e0b;"></div>
+              Nigeria
+            </div>
+          </td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg">
+                <div class="risk-bar-fill" style="width:78%; background:linear-gradient(90deg,#f59e0b,#d97706);"></div>
+              </div>
+              <span class="risk-score-num" style="color:#f59e0b;">78</span>
+            </div>
+          </td>
+          <td><span class="status-badge under_review">Under Review</span></td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="report-footer">
+    <div class="footer-left">
+      <strong style="color:#64748b;">Generated by:</strong> Banking Intelligence Agent v2.4<br>
+      <strong style="color:#64748b;">Review Cycle:</strong> Daily | Next Report: March 19, 2026
+    </div>
+    <div class="footer-right">
+      <strong style="color:#64748b;">Compliance Framework:</strong> AML / BSA / FATF<br>
+      <strong style="color:#64748b;">Distribution:</strong> CFO, Chief Risk Officer, Compliance Team
+    </div>
+  </div>
+
+</body>
+</html>

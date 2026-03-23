@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Executive Risk Report</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; padding: 32px; font-size: 14px; }
+  h1 { font-size: 24px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; }
+  h2 { font-size: 16px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; margin-top: 32px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+  h3 { font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; }
+  .header-left .subtitle { color: #64748b; font-size: 13px; margin-top: 4px; }
+  .header-right { text-align: right; color: #64748b; font-size: 12px; line-height: 1.8; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge-critical { background: #450a0a; color: #fca5a5; border: 1px solid #dc2626; }
+  .badge-high { background: #431407; color: #fdba74; border: 1px solid #ea580c; }
+  .badge-medium { background: #422006; color: #fcd34d; border: 1px solid #d97706; }
+  .badge-low { background: #052e16; color: #86efac; border: 1px solid #16a34a; }
+  .badge-approved { background: #052e16; color: #86efac; border: 1px solid #16a34a; }
+  .badge-pending { background: #1e1b4b; color: #a5b4fc; border: 1px solid #6366f1; }
+  .badge-review { background: #431407; color: #fdba74; border: 1px solid #ea580c; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 8px; }
+  .kpi-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px 16px; text-align: center; }
+  .kpi-card .value { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .kpi-card .label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.07em; }
+  .kpi-card.red .value { color: #f87171; }
+  .kpi-card.orange .value { color: #fb923c; }
+  .kpi-card.yellow .value { color: #fbbf24; }
+  .kpi-card.blue .value { color: #60a5fa; }
+  .kpi-card.green .value { color: #4ade80; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  thead tr { background: #1e293b; }
+  thead th { padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #64748b; border-bottom: 1px solid #334155; }
+  tbody tr { border-bottom: 1px solid #1e293b; transition: background 0.15s; }
+  tbody tr:hover { background: #1e293b; }
+  tbody td { padding: 11px 14px; font-size: 13px; color: #cbd5e1; }
+  .risk-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .risk-bar { height: 6px; border-radius: 9999px; background: #334155; flex: 1; overflow: hidden; }
+  .risk-bar-fill { height: 100%; border-radius: 9999px; }
+  .amount { font-weight: 600; color: #f8fafc; }
+  .merchant { font-weight: 500; color: #e2e8f0; }
+  .txn-id { font-family: monospace; color: #818cf8; font-size: 12px; }
+
+  /* Jurisdiction table */
+  .juris-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .juris-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px 16px; }
+  .juris-card .country { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .juris-card .detail { font-size: 12px; color: #64748b; }
+  .juris-card .amount-j { font-size: 15px; font-weight: 700; color: #f87171; margin-top: 6px; }
+
+  /* Recommendations */
+  .rec-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .rec-list li { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; }
+  .rec-list li .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .rec-list li .rec-title { font-weight: 600; font-size: 13px; color: #f1f5f9; margin-bottom: 3px; }
+  .rec-list li .rec-desc { font-size: 12px; color: #64748b; line-height: 1.5; }
+  .priority { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 1px 7px; border-radius: 9999px; margin-left: 8px; }
+  .priority-immediate { background: #450a0a; color: #fca5a5; }
+  .priority-high { background: #431407; color: #fdba74; }
+  .priority-medium { background: #1e1b4b; color: #a5b4fc; }
+
+  /* Footer */
+  .footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid #334155; display: flex; justify-content: space-between; color: #475569; font-size: 11px; }
+
+  .section-note { font-size: 12px; color: #475569; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <h1>🏦 Executive Risk Report</h1>
+    <div class="subtitle">Confidential — CFO Briefing | Transaction Risk Assessment</div>
+  </div>
+  <div class="header-right">
+    <div><strong style="color:#e2e8f0;">Report Date:</strong> March 18, 2026</div>
+    <div><strong style="color:#e2e8f0;">Period:</strong> March 13 – 18, 2026</div>
+    <div><strong style="color:#e2e8f0;">Prepared by:</strong> Banking Intelligence Agent</div>
+    <div><strong style="color:#e2e8f0;">Classification:</strong> <span class="badge badge-critical">Confidential</span></div>
+  </div>
+</div>
+
+<!-- KPI Strip -->
+<h2>Portfolio Overview</h2>
+<div class="kpi-grid">
+  <div class="kpi-card red">
+    <div class="value">$209,450</div>
+    <div class="label">High-Risk Exposure</div>
+  </div>
+  <div class="kpi-card orange">
+    <div class="value">6</div>
+    <div class="label">High-Risk Transactions</div>
+  </div>
+  <div class="kpi-card yellow">
+    <div class="value">87.3</div>
+    <div class="label">Avg Risk Score</div>
+  </div>
+  <div class="kpi-card blue">
+    <div class="value">3</div>
+    <div class="label">Flagged for Review</div>
+  </div>
+  <div class="kpi-card green">
+    <div class="value">$269,835</div>
+    <div class="label">Total Portfolio Value</div>
+  </div>
+</div>
+
+<!-- High-Risk Transaction Table -->
+<h2>High-Risk Transaction Detail (Score ≥ 75)</h2>
+<p class="section-note">All transactions below have been independently scored by the fraud analysis engine. Reasons include unusual amounts, high-risk jurisdictions, and absence of prior merchant relationships.</p>
+<table>
+  <thead>
+    <tr>
+      <th>TXN ID</th>
+      <th>Date</th>
+      <th>Merchant</th>
+      <th>Category</th>
+      <th>Country</th>
+      <th>Amount</th>
+      <th>Risk Score</th>
+      <th>Status</th>
+      <th>Flagged</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="txn-id">TXN-003</td>
+      <td>2026-03-16</td>
+      <td class="merchant">Unknown Shell Corp</td>
+      <td>Wire Transfer</td>
+      <td>🇵🇦 Panama</td>
+      <td class="amount">$78,500</td>
+      <td>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar"><div class="risk-bar-fill" style="width:95%;background:#dc2626;"></div></div>
+          <span style="color:#f87171;font-weight:700;">95</span>
+        </div>
+      </td>
+      <td><span class="badge badge-pending">Pending</span></td>
+      <td style="color:#64748b;">No</td>
+    </tr>
+    <tr>
+      <td class="txn-id">TXN-001</td>
+      <td>2026-03-17</td>
+      <td class="merchant">Offshore Holdings Ltd</td>
+      <td>Wire Transfer</td>
+      <td>🇰🇾 Cayman Islands</td>
+      <td class="amount">$45,200</td>
+      <td>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar"><div class="risk-bar-fill" style="width:92%;background:#dc2626;"></div></div>
+          <span style="color:#f87171;font-weight:700;">92</span>
+        </div>
+      </td>
+      <td><span class="badge badge-review">Under Review</span></td>
+      <td style="color:#f87171;">Yes</td>
+    </tr>
+    <tr>
+      <td class="txn-id">TXN-011</td>
+      <td>2026-03-16</td>
+      <td class="merchant">Phantom Consulting LLC</td>
+      <td>Professional Services</td>
+      <td>🇻🇬 British Virgin Islands</td>
+      <td class="amount">$62,000</td>
+      <td>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar"><div class="risk-bar-fill" style="width:89%;background:#dc2626;"></div></div>
+          <span style="color:#f87171;font-weight:700;">89</span>
+        </div>
+      </td>
+      <td><span class="badge badge-review">Under Review</span></td>
+      <td style="color:#f87171;">Yes</td>
+    </tr>
+    <tr>
+      <td class="txn-id">TXN-002</td>
+      <td>2026-03-18</td>
+      <td class="merchant">CryptoExchange Pro</td>
+      <td>Cryptocurrency</td>
+      <td>🇸🇬 Singapore</td>
+      <td class="amount">$12,750</td>
+      <td>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar"><div class="risk-bar-fill" style="width:88%;background:#dc2626;"></div></div>
+          <span style="color:#f87171;font-weight:700;">88</span>
+        </div>
+      </td>
+      <td><span class="badge badge-pending">Pending</span></td>
+      <td style="color:#f87171;">Yes</td>
+    </tr>
+    <tr>
+      <td class="txn-id">TXN-009</td>
+      <td>2026-03-17</td>
+      <td class="merchant">Gemstone Traders Intl</td>
+      <td>Commodities</td>
+      <td>🇿🇦 South Africa</td>
+      <td class="amount">$34,100</td>
+      <td>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar"><div class="risk-bar-fill" style="width:82%;background:#ea580c;"></div></div>
+          <span style="color:#fb923c;font-weight:700;">82</span>
+        </div>
+      </td>
+      <td><span class="badge badge-pending">Pending</span></td>
+      <td style="color:#64748b;">No</td>
+    </tr>
+    <tr>
+      <td class="txn-id">TXN-006</td>
+      <td>2026-03-15</td>
+      <td class="merchant">Rapid Money Transfer</td>
+      <td>Wire Transfer</td>
+      <td>🇳🇬 Nigeria</td>
+      <td class="amount">$28,900</td>
+      <td>
+        <div class="risk-bar-wrap">
+          <div class="risk-bar"><div class="risk-bar-fill" style="width:78%;background:#ea580c;"></div></div>
+          <span style="color:#fb923c;font-weight:700;">78</span>
+        </div>
+      </td>
+      <td><span class="badge badge-review">Under Review</span></td>
+      <td style="color:#64748b;">No</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- Jurisdiction Breakdown -->
+<h2>Jurisdiction Risk Breakdown</h2>
+<div class="juris-grid">
+  <div class="juris-card">
+    <div class="country">🇵🇦 Panama</div>
+    <div class="detail">1 transaction · FATF Grey List</div>
+    <div class="amount-j">$78,500</div>
+  </div>
+  <div class="juris-card">
+    <div class="country">🇻🇬 British Virgin Islands</div>
+    <div class="detail">1 transaction · Offshore Secrecy Jurisdiction</div>
+    <div class="amount-j">$62,000</div>
+  </div>
+  <div class="juris-card">
+    <div class="country">🇰🇾 Cayman Islands</div>
+    <div class="detail">1 transaction · Offshore Tax Haven</div>
+    <div class="amount-j">$45,200</div>
+  </div>
+  <div class="juris-card">
+    <div class="country">🇿🇦 South Africa</div>
+    <div class="detail">1 transaction · FATF Grey List</div>
+    <div class="amount-j">$34,100</div>
+  </div>
+  <div class="juris-card">
+    <div class="country">🇳🇬 Nigeria</div>
+    <div class="detail">1 transaction · High-Risk Jurisdiction</div>
+    <div class="amount-j">$28,900</div>
+  </div>
+  <div class="juris-card">
+    <div class="country">🇸🇬 Singapore</div>
+    <div class="detail">1 transaction · Crypto Risk Exposure</div>
+    <div class="amount-j">$12,750</div>
+  </div>
+</div>
+
+<!-- Recommendations -->
+<h2>Recommended Actions</h2>
+<ul class="rec-list">
+  <li>
+    <div class="icon">🚨</div>
+    <div>
+      <div class="rec-title">File Suspicious Activity Report (SAR) <span class="priority priority-immediate">Immediate</span></div>
+      <div class="rec-desc">TXN-003 (Unknown Shell Corp, Panama, $78,500) carries the highest risk score of 95 and is currently unflagged. A SAR should be filed with FinCEN immediately. TXN-001 and TXN-011 should also be evaluated for SAR eligibility.</div>
+    </div>
+  </li>
+  <li>
+    <div class="icon">🔍</div>
+    <div>
+      <div class="rec-title">Initiate KYC/EDD for Offshore Merchants <span class="priority priority-immediate">Immediate</span></div>
+      <div class="rec-desc">Enhanced Due Diligence (EDD) is required for Offshore Holdings Ltd (Cayman Islands), Phantom Consulting LLC (BVI), and Unknown Shell Corp (Panama). No prior merchant relationships exist for any of these entities.</div>
+    </div>
+  </li>
+  <li>
+    <div class="icon">⏸️</div>
+    <div>
+      <div class="rec-title">Place Transaction Holds on Pending Items <span class="priority priority-high">High</span></div>
+      <div class="rec-desc">TXN-003, TXN-002, and TXN-009 remain in a pending state with no reviewer assigned. Funds should be held pending compliance clearance to prevent irreversible wire transfers.</div>
+    </div>
+  </li>
+  <li>
+    <div class="icon">📋</div>
+    <div>
+      <div class="rec-title">Assign Compliance Officers to Open Reviews <span class="priority priority-high">High</span></div>
+      <div class="rec-desc">TXN-001, TXN-006, and TXN-011 are listed as "under review" but have no reviewer assigned (reviewedBy: null). These must be assigned to a licensed compliance officer within 24 hours per internal policy.</div>
+    </div>
+  </li>
+  <li>
+    <div class="icon">📊</div>
+    <div>
+      <div class="rec-title">Conduct Portfolio-Wide Jurisdiction Audit <span class="priority priority-medium">Medium</span></div>
+      <div class="rec-desc">77.5% of high-risk exposure is concentrated in FATF grey-list or offshore secrecy jurisdictions. A 30-day retrospective audit across all wire transfers to these jurisdictions is recommended.</div>
+    </div>
+  </li>
+</ul>
+
+<!-- Footer -->
+<div class="footer">
+  <div>🏦 Banking Intelligence Agent · Confidential CFO Briefing · March 18, 2026</div>
+  <div>Report ID: RPT-2026-0318-CFO · All data sourced from internal transaction ledger & fraud analysis engine</div>
+</div>
+
+</body>
+</html>

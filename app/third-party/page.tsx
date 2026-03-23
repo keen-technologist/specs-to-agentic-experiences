@@ -12,7 +12,7 @@ interface AgentCard {
   capabilities: string[];
 }
 
-export default function Act2Page() {
+export default function ThirdPartyPage() {
   const [agentCard, setAgentCard] = useState<AgentCard | null>(null);
   const [partnerSpec, setPartnerSpec] = useState<A2UISpec | null>(null);
   const [fraudResult, setFraudResult] = useState<any>(null);
@@ -58,15 +58,30 @@ export default function Act2Page() {
             Home
           </Link>
           <span className="text-slate-300">/</span>
-          <h1 className="text-lg font-semibold">Act 2 — Agent as Platform</h1>
+          <span className="text-slate-400 text-sm">Act 3: Interop</span>
+          <span className="text-slate-300">/</span>
+          <h1 className="text-lg font-semibold">Outbound</h1>
         </div>
-        <span className="text-xs text-slate-500 bg-emerald-50 px-2 py-1 rounded">
-          A2A + MCP
+        <span className="text-[10px] px-2 py-1 rounded bg-emerald-50 text-emerald-600 font-medium uppercase tracking-wide">
+          Act 3 · Outbound
         </span>
       </div>
 
       <div className="flex-1 p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="max-w-3xl mb-6">
+          <h2 className="text-xl font-bold text-slate-800 mb-2">
+            Exposing Capabilities to Partners
+          </h2>
+          <p className="text-sm text-slate-600">
+            Now flip the direction. The bank&apos;s internal capabilities — the same
+            catalog, the same A2UI specs — are exposed to partner agents via A2A. A
+            partner app discovers the bank&apos;s agent card, requests a capability,
+            and renders the same spec in its own UI. Your agent becomes a platform
+            without building a separate partner portal.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {/* Bank side */}
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-2">
@@ -165,6 +180,15 @@ export default function Act2Page() {
               )}
             </div>
           </div>
+        </div>
+
+        <div className="flex justify-between pt-2 px-6 pb-6">
+          <Link href="/mcp-apps" className="text-sm text-slate-500 hover:text-blue-600 transition">
+            ← Inbound
+          </Link>
+          <Link href="/" className="text-sm text-slate-500 hover:text-blue-600 transition">
+            Back to Overview →
+          </Link>
         </div>
       </div>
     </div>

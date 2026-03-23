@@ -10,7 +10,7 @@ import LegacyDashboard from "@/components/dashboard/LegacyDashboard";
 import InterruptPanel from "@/components/catalog/InterruptPanel";
 import WebMCPBridge from "@/components/webmcp/WebMCPBridge";
 
-export default function Act3Page() {
+export default function ExistingScreensPage() {
   const [filters, setFilters] = useState({ status: "all", minAmount: "" });
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [formValues, setFormValues] = useState({ recipient: "", amount: "", note: "" });
@@ -127,14 +127,55 @@ export default function Act3Page() {
               Home
             </Link>
             <span className="text-slate-300">/</span>
-            <h1 className="text-lg font-semibold">Act 3 — Agent as Copilot</h1>
+            <span className="text-slate-400 text-sm">Act 2: The UX Spectrum</span>
+            <span className="text-slate-300">/</span>
+            <h1 className="text-lg font-semibold">Existing Screens</h1>
           </div>
-          <span className="text-xs text-slate-500 bg-amber-50 px-2 py-1 rounded">
-            WebMCP + AG-UI Interrupt
+          <span className="text-[10px] px-2 py-1 rounded bg-amber-50 text-amber-600 font-medium uppercase tracking-wide">
+            Act 2 · Existing Screens
           </span>
         </div>
 
         <div className="flex-1 p-6 space-y-6">
+          <div className="max-w-3xl">
+            <h2 className="text-xl font-bold text-slate-800 mb-2">
+              The Agent Meets the UI Where It Is
+            </h2>
+            <p className="text-sm text-slate-600">
+              Not everything gets rebuilt. The existing transaction dashboard stays
+              exactly as-is — the agent reads its live context via WebMCP and compresses
+              multi-step workflows (filter, select, act) into a single conversational
+              turn. This is how agents add value to screens that already exist.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+              <div className="text-[10px] font-bold uppercase tracking-wide text-amber-600 mb-1">
+                Filter + Select
+              </div>
+              <p className="text-xs text-amber-500 italic">
+                &quot;Show me only pending transactions and select the high-risk ones&quot;
+              </p>
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+              <div className="text-[10px] font-bold uppercase tracking-wide text-amber-600 mb-1">
+                Multi-step Workflow
+              </div>
+              <p className="text-xs text-amber-500 italic">
+                &quot;Select all high-risk transactions and send a report to the CFO&quot;
+              </p>
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+              <div className="text-[10px] font-bold uppercase tracking-wide text-amber-600 mb-1">
+                Form Fill
+              </div>
+              <p className="text-xs text-amber-500 italic">
+                &quot;Fill the form to escalate TXN-001 to compliance with a note&quot;
+              </p>
+            </div>
+          </div>
+
           <WebMCPBridge
             screenContext={screenContext}
             onFilterChange={handleFilterChange}
@@ -164,6 +205,15 @@ export default function Act3Page() {
               </div>
             </div>
           )}
+
+          <div className="flex justify-between pt-2">
+            <Link href="/generative-ux" className="text-sm text-slate-500 hover:text-blue-600 transition">
+              ← Generated
+            </Link>
+            <Link href="/mcp-apps" className="text-sm text-slate-500 hover:text-blue-600 transition">
+              Next: Act 3 — Inbound Interop →
+            </Link>
+          </div>
         </div>
       </div>
     </CopilotSidebar>

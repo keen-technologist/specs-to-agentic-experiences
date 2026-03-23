@@ -1,9 +1,10 @@
 {
-  "name": "banking-agent-demo",
+  "name": "specs-to-agentic-experiences",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:mcp": "node mcp-server.mjs",
     "build": "next build",
     "start": "next start"
   },
