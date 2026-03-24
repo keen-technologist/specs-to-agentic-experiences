@@ -8,17 +8,17 @@ interface RiskMetricCardProps {
   variant?: "default" | "danger" | "warning" | "success";
 }
 
-const variantStyles: Record<string, { bg: string; text: string; accent: string }> = {
-  default: { bg: "bg-white", text: "text-slate-900", accent: "text-slate-500" },
-  danger: { bg: "bg-red-50", text: "text-red-700", accent: "text-red-500" },
-  warning: { bg: "bg-amber-50", text: "text-amber-700", accent: "text-amber-500" },
-  success: { bg: "bg-green-50", text: "text-green-700", accent: "text-green-500" },
+const variantStyles: Record<string, { bg: string; value: string; accent: string }> = {
+  default: { bg: "bg-surface-container-lowest", value: "text-on-surface", accent: "text-on-surface-variant" },
+  danger: { bg: "bg-error-container", value: "text-on-error-container", accent: "text-error" },
+  warning: { bg: "bg-tertiary-container", value: "text-on-tertiary-container", accent: "text-tertiary" },
+  success: { bg: "bg-primary-container", value: "text-on-primary-container", accent: "text-primary" },
 };
 
 const trendArrow: Record<string, string> = {
-  up: "^",
-  down: "v",
-  neutral: "-",
+  up: "↑",
+  down: "↓",
+  neutral: "–",
 };
 
 export default function RiskMetricCard({
@@ -31,18 +31,18 @@ export default function RiskMetricCard({
   const style = variantStyles[variant] || variantStyles.default;
 
   return (
-    <div className={`rounded-xl border border-slate-200 ${style.bg} p-5`}>
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+    <div className={`rounded-lg ${style.bg} p-7`}>
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-on-surface-variant">
           {title}
         </span>
         <span className={`text-xs font-bold ${style.accent}`}>
           {trendArrow[trend]}
         </span>
       </div>
-      <div className={`text-3xl font-bold ${style.text}`}>{value}</div>
+      <div className={`text-3xl font-bold tracking-tight ${style.value}`}>{value}</div>
       {subtitle && (
-        <div className="text-xs text-slate-500 mt-1">{subtitle}</div>
+        <div className="text-xs text-on-surface-variant mt-2">{subtitle}</div>
       )}
     </div>
   );

@@ -49,7 +49,7 @@ export default function Icon({ name, size = "md", color }: IconProps) {
 
   return (
     <span
-      className={`inline-flex items-center justify-center ${s.container} ${s.text} font-bold text-slate-600`}
+      className={`inline-flex items-center justify-center ${s.container} ${s.text} font-bold text-on-surface-variant`}
       style={color ? { color } : undefined}
       aria-label={name}
     >

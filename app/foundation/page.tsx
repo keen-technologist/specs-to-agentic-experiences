@@ -1,415 +1,469 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import A2UIRenderer from "@/lib/a2ui-renderer";
-import MCPAppFrame from "@/components/mcp-app/MCPAppFrame";
+import CFOSummaryCard from "@/components/catalog/CFOSummaryCard";
+import RiskMetricCard from "@/components/catalog/RiskMetricCard";
+import StatCard from "@/components/catalog/StatCard";
+import TransactionList from "@/components/catalog/TransactionList";
+import { SPEC_ITEMS } from "@/components/spec-data";
 
-/* ── Curated component previews ── */
-
-const COMPONENT_PREVIEWS = [
-  {
-    label: "Risk Metric Cards",
-    spec: {
-      components: [
-        {
-          type: "row",
-          props: { gap: 4 },
-          children: [
-            { type: "risk-metric-card", props: { title: "Fraud Score", value: 87, variant: "danger", trend: "up", subtitle: "Last 7 days" } },
-            { type: "risk-metric-card", props: { title: "Compliance", value: "94%", variant: "success", trend: "up", subtitle: "Monthly" } },
-            { type: "risk-metric-card", props: { title: "AML Alerts", value: 5, variant: "warning", trend: "down", subtitle: "This week" } },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    label: "CFO Summary",
-    spec: {
-      components: [
-        {
-          type: "cfo-summary-card",
-          props: {
-            summary: "Weekly risk exposure has increased 15% driven by cross-border transactions to high-risk jurisdictions.",
-            highlights: ["3 transactions flagged for immediate review", "KYC pending for 2 merchants"],
-            totalExposure: 136450,
-            recommendation: "Hold Panama corridor pending AML review.",
-          },
-        },
-      ],
-    },
-  },
-  {
-    label: "Stat Cards",
-    spec: {
-      components: [
-        {
-          type: "row",
-          props: { gap: 4 },
-          children: [
-            { type: "stat-card", props: { label: "Total Transactions", value: "1,247", description: "+12% MoM" } },
-            { type: "stat-card", props: { label: "Flagged", value: 23, description: "Pending review" } },
-            { type: "stat-card", props: { label: "Resolved", value: 18, description: "This week" } },
-          ],
-        },
-      ],
-    },
-  },
+const LAYERS = [
+  { label: "Design System", question: "Where does the design system come from?" },
+  { label: "Component Catalog", question: "How does the catalog get built?" },
+  { label: "Pre-built Views", question: "What are pre-built views?" },
 ];
 
-export default function FoundationPage() {
-  return (
-    <div className="flex flex-col flex-1">
-      <div className="border-b border-slate-200 bg-white px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="text-slate-400 hover:text-slate-600 text-sm">
-            Home
-          </Link>
-          <span className="text-slate-300">/</span>
-          <span className="text-slate-400 text-sm">Act 1: The Spec</span>
-          <span className="text-slate-300">/</span>
-          <h1 className="text-lg font-semibold">Foundation</h1>
-        </div>
-        <span className="text-[10px] px-2 py-1 rounded bg-slate-100 text-slate-600 font-medium uppercase tracking-wide">
-          Act 1 · Foundation
-        </span>
-      </div>
+/* ── Shared input/output tag component ── */
 
-      <div className="flex-1 p-6 space-y-12 max-w-5xl mx-auto w-full overflow-y-auto">
-        {/* Intro */}
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-slate-800">
-            Everything Starts with a Spec
-          </h2>
-          <p className="text-sm text-slate-600 max-w-2xl">
-            The spec isn&apos;t a static document — it&apos;s a living contract that
-            accumulates through the pipeline. Stitch produces the raw spec.
-            Dev-time agents enrich it into components and views. Runtime agents
-            consume it at different trust levels. Each layer builds on the last.
+function Tag({ children, variant = "primary", highlight = false }: {
+  children: React.ReactNode;
+  variant?: "primary" | "secondary";
+  highlight?: boolean;
+}) {
+  const base = variant === "primary"
+    ? "bg-primary-container text-on-primary-container"
+    : "bg-surface-container text-on-surface-variant";
+  return (
+    <span className={`px-2.5 py-1 rounded text-xs font-semibold ${base} ${highlight ? "ring-2 ring-primary/30" : ""}`}>
+      {children}
+    </span>
+  );
+}
+
+export default function FoundationPage() {
+  const [activeLayer, setActiveLayer] = useState(1);
+  const [showDesignMd, setShowDesignMd] = useState(false);
+
+  return (
+    <main className="flex-1">
+      {/* ── Hero ── */}
+      <header className="px-8 md:px-20 pt-20 pb-16 bg-surface">
+        <div className="max-w-5xl">
+          <span className="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-primary mb-4 block">
+            Act 1 · Foundation
+          </span>
+          <h1 className="text-[2.5rem] md:text-[3.5rem] font-extrabold leading-[1.1] tracking-tighter text-on-surface mb-8">
+            Everything Starts
+            <br />
+            with a <span className="text-primary">Spec</span>
+          </h1>
+          <p className="text-[0.9375rem] text-on-surface-variant font-light max-w-3xl leading-[1.6]">
+            Before any agent runs, the spec accumulates. Design tokens,
+            components, complete views, compliance rules — all built at dev time.
+            This is what the runtime agent inherits.
           </p>
         </div>
+      </header>
 
-        {/* ════════════════════════════════════════════════════════════════
-            LAYER 1: Stitch → The Raw Spec
-        ════════════════════════════════════════════════════════════════ */}
-        <div className="space-y-6">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-violet-500">
-              Layer 1
+      {/* ══════════════════════════════════════════════════════════════
+          LAYER CONTENT
+      ══════════════════════════════════════════════════════════════ */}
+      <section className="px-8 md:px-20 py-20 bg-surface-container-low">
+        <div className="max-w-5xl mx-auto">
+          {/* Layer header */}
+          <div className="mb-12">
+            <span className="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-primary mb-4 block">
+              Layer {activeLayer} of 3
             </span>
-            <h3 className="text-xl font-bold text-slate-800 mt-1">
-              Stitch → The Raw Spec
+            <h3 className="text-[1.75rem] font-bold text-on-surface">
+              {LAYERS[activeLayer - 1].label}
             </h3>
-            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-              Stitch takes a design brief and generates production-ready HTML, CSS,
-              and a design system specification. These outputs become the raw spec
-              that everything else builds on.
-            </p>
           </div>
 
-          {/* Stitch project link */}
-          <a
-            href="https://stitch.withgoogle.com/projects/12196012522842606570"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block rounded-xl border border-violet-200 bg-violet-50/30 overflow-hidden transition hover:shadow-lg hover:border-violet-300"
-          >
-            <div className="bg-violet-50 px-4 py-2 border-b border-violet-200 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-violet-400" />
-                <span className="text-xs font-medium text-violet-700">Stitch Project — Mission Control Hub</span>
+          {/* ── Layer 1: Design System ── */}
+          {activeLayer === 1 && (
+            <div className="space-y-10">
+              {/* Input → Output */}
+              <div className="bg-surface-container rounded-lg p-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-[0.6rem] font-bold uppercase tracking-widest text-on-surface-variant/50 shrink-0">Input</span>
+                  <Tag variant="secondary">Design Brief</Tag>
+                  <span className="text-on-surface-variant mx-1">→</span>
+                  <span className="text-sm font-semibold text-on-surface">Stitch</span>
+                  <span className="text-on-surface-variant mx-1">→</span>
+                  <span className="text-[0.6rem] font-bold uppercase tracking-widest text-on-surface-variant/50 shrink-0">Output</span>
+                  <button onClick={() => setShowDesignMd(true)} className="cursor-pointer">
+                    <Tag highlight>design.md ↗</Tag>
+                  </button>
+                  <Tag>HTML / CSS</Tag>
+                  <Tag>Tokens</Tag>
+                  <Tag>Typography</Tag>
+                </div>
               </div>
-              <span className="text-[10px] text-violet-500 group-hover:text-violet-700 transition">
-                Open in Stitch ↗
-              </span>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://lh3.googleusercontent.com/aida/ADBb0uh36Xb0fU26QDhwa07CZhu9kvutEZfo2Z95FuIvX7t4hBUgdOT3oqwRBuAG2zBlre-BQ3X_w6-JTr99d9HYjUdNgJ0lgbnfJ6NvV6bFg0AGQxVY5qNTxtP-A8cCTwBjLTzseCoq57qV_lfNgNNrs-fyl3VXb6HspCdsRyfR35y1lgWxqCCR5zcH90fScQFCqAbH7-t9I8qKZGpz2C_B_U_xiRDQgZNus_WzaSw4f6iNyDePNWiEF9-jyC0"
-              alt="Stitch project: Mission Control Hub — 18 screens generated from design brief"
-              className="w-full h-64 object-cover object-top"
-            />
-            <div className="px-4 py-3 bg-white/80">
-              <p className="text-xs text-violet-600">
-                18 screens generated from a design brief. Stitch produces the design system,
-                HTML components, and layout patterns that become the raw spec.
-              </p>
-            </div>
-          </a>
 
-          {/* Stitch outputs */}
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3">
-              Stitch Outputs → The Raw Spec
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {/* design.md excerpt */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-600 font-medium uppercase tracking-wide">
-                    design.md
-                  </span>
-                </div>
-                <div className="bg-slate-900 rounded-lg p-4 text-xs font-mono text-slate-300 overflow-x-auto max-h-48 overflow-y-auto">
-                  <pre className="whitespace-pre-wrap">{`## The "No-Line" Rule
-1px solid borders for sectioning are
-strictly prohibited. Boundaries defined
-through background shifts and tonal
-transitions only.
-
-## Surface Hierarchy
-Base:    surface (#f9f9fd)
-Sections: surface-container-low (#f3f3f7)
-Cards:   surface-container-lowest (#fff)
-
-## Typography: Inter
-Display: tight letter-spacing (-0.02em)
-Body:    0.875rem, on_surface_variant
-Label:   uppercase, +0.05em tracking`}</pre>
-                </div>
-                <p className="text-xs text-slate-500 mt-2">
-                  The design system specification — colors, typography, layout
-                  rules, component patterns.
+              <div className="max-w-2xl space-y-5">
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.6]">
+                  <span className="font-semibold text-on-surface">design.md</span> is
+                  an emerging standard — a machine-readable design specification that
+                  captures colors, typography, spacing, elevation rules, and component
+                  contracts in a single markdown file. It&apos;s the bridge between
+                  design tools and dev-time agents.
+                </p>
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.6]">
+                  Tools like <span className="font-semibold text-on-surface">Stitch</span> generate
+                  design.md alongside production HTML and CSS from a design brief.
+                  Agents can consume the result directly — no manual translation.
                 </p>
               </div>
 
-              {/* HTML/CSS output */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 font-medium uppercase tracking-wide">
-                    HTML / CSS
-                  </span>
+              {/* Compact Stitch link */}
+              <a
+                href="https://stitch.withgoogle.com/projects/5898036951086630424"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-4 bg-surface-container-lowest rounded-lg px-8 py-5 hover:bg-surface-container-lowest/80 transition-colors"
+              >
+                <span className="material-symbols-outlined text-primary text-xl">open_in_new</span>
+                <div>
+                  <p className="text-sm font-semibold text-on-surface">See it in Stitch</p>
+                  <p className="text-xs text-on-surface-variant">18 screens generated from a design brief → design.md + HTML/CSS</p>
                 </div>
-                <div className="bg-slate-900 rounded-lg p-4 text-xs font-mono text-slate-300 overflow-x-auto max-h-48 overflow-y-auto">
-                  <pre className="whitespace-pre-wrap">{`<div class="card surface-lowest">
-  <div class="metric">
-    <span class="display-md">87</span>
-    <span class="label-sm">FRAUD SCORE</span>
-  </div>
-  <div class="trend trend-up text-warning">
-    ↑ 12% from last week
-  </div>
-</div>
+                <span className="text-xs text-primary font-semibold ml-auto group-hover:underline">Open ↗</span>
+              </a>
+            </div>
+          )}
 
-<style>
-.card { border-radius: var(--radius-lg); }
-.surface-lowest { background: #ffffff; }
-.display-md { letter-spacing: -0.02em; }
-</style>`}</pre>
+          {/* ── Layer 2: Component Catalog ── */}
+          {activeLayer === 2 && (
+            <div className="space-y-10">
+              {/* Input → Output */}
+              <div className="bg-surface-container rounded-lg p-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-[0.6rem] font-bold uppercase tracking-widest text-on-surface-variant/50 shrink-0">Input</span>
+                  <Tag>design.md</Tag>
+                  <Tag>HTML / CSS</Tag>
+                  <Tag variant="secondary">A11y</Tag>
+                  <Tag variant="secondary">Compliance</Tag>
+                  <Tag variant="secondary">Security</Tag>
+                  <span className="text-on-surface-variant mx-1">→</span>
+                  <span className="text-sm font-semibold text-on-surface">Dev-time Agent</span>
+                  <span className="text-on-surface-variant mx-1">→</span>
+                  <span className="text-[0.6rem] font-bold uppercase tracking-widest text-on-surface-variant/50 shrink-0">Output</span>
+                  <Tag highlight>Component Catalog</Tag>
                 </div>
-                <p className="text-xs text-slate-500 mt-2">
-                  Clean, semantic HTML with design system classes — ready for
-                  agent consumption or React conversion.
+              </div>
+
+              <div className="max-w-2xl space-y-5">
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.6]">
+                  Dev-time agents consume the raw spec and generate a
+                  bounded set of typed React components. At runtime, agents
+                  compose UIs by writing JSON specs that reference these
+                  components — they can&apos;t render anything outside the catalog.
+                </p>
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.6]">
+                  <span className="font-semibold text-on-surface">The catalog is the security boundary.</span>{" "}
+                  It governs what the agent can produce — not just visually,
+                  but structurally.
                 </p>
               </div>
-            </div>
-          </div>
 
-          {/* Spec tag summary */}
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400 font-medium">The spec so far:</span>
-            <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-600 font-medium">design.md</span>
-            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 font-medium">HTML / CSS</span>
-          </div>
-        </div>
+              {/* Split view: JSON spec ↔ rendered output */}
+              <div>
+                <div className="text-[0.6875rem] font-bold uppercase tracking-[0.15em] text-on-surface-variant/50 mb-5">
+                  How it works — JSON spec → rendered component
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {/* JSON spec */}
+                  <div className="bg-[#0f172a] rounded-lg p-6 text-xs font-mono text-[#94a3b8] leading-relaxed overflow-x-auto">
+                    <div className="text-[#64748b] mb-3">// Agent writes this JSON:</div>
+                    <pre className="whitespace-pre-wrap text-[#e2e8f0]">{`{
+  "components": [{
+    "type": "row",
+    "props": { "gap": 4 },
+    "children": [
+      {
+        "type": "risk-metric-card",
+        "props": {
+          "title": "Fraud Score",
+          "value": 87,
+          "variant": "danger",
+          "trend": "up"
+        }
+      },
+      {
+        "type": "risk-metric-card",
+        "props": {
+          "title": "Compliance",
+          "value": "94%",
+          "variant": "success",
+          "trend": "up"
+        }
+      }
+    ]
+  }]
+}`}</pre>
+                  </div>
 
-        {/* ════════════════════════════════════════════════════════════════
-            LAYER 2: Dev-time Agents → The Enriched Spec
-        ════════════════════════════════════════════════════════════════ */}
-        <div className="space-y-6 border-t border-slate-100 pt-12">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-amber-500">
-              Layer 2
-            </span>
-            <h3 className="text-xl font-bold text-slate-800 mt-1">
-              Dev-time Agents → The Enriched Spec
-            </h3>
-            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-              Dev-time agents (Claude, Copilot) consume the raw spec and generate
-              typed React components and predefined views. The spec grows — it&apos;s
-              no longer just a design doc, it&apos;s a component catalog and a set of
-              ready-made capabilities.
-            </p>
-          </div>
-
-          {/* Creation chain */}
-          <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
-            <div className="px-3 py-1.5 bg-blue-50 rounded border border-blue-200 font-medium text-blue-700">
-              design.md
-            </div>
-            <span className="text-slate-300">+</span>
-            <div className="px-3 py-1.5 bg-emerald-50 rounded border border-emerald-200 font-medium text-emerald-700">
-              HTML / CSS
-            </div>
-            <span className="text-slate-300">+</span>
-            <div className="flex items-center gap-1.5">
-              <span className="px-2 py-1 bg-slate-100 rounded border border-slate-200 font-medium text-slate-500 text-[11px]">A11y</span>
-              <span className="px-2 py-1 bg-slate-100 rounded border border-slate-200 font-medium text-slate-500 text-[11px]">Compliance</span>
-              <span className="px-2 py-1 bg-slate-100 rounded border border-slate-200 font-medium text-slate-500 text-[11px]">Content</span>
-              <span className="px-2 py-1 bg-slate-100 rounded border border-slate-200 font-medium text-slate-500 text-[11px]">Security</span>
-            </div>
-            <span className="text-slate-400 font-medium">→ Dev-time Agent (Claude) →</span>
-            <div className="px-3 py-1.5 bg-amber-50 rounded border border-amber-200 font-medium text-amber-700">
-              Component Catalog
-            </div>
-            <span className="text-slate-300">+</span>
-            <div className="px-3 py-1.5 bg-violet-50 rounded border border-violet-200 font-medium text-violet-700">
-              Predefined Views
-            </div>
-          </div>
-
-          {/* Component Shelf — live rendered */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Component Catalog — Live Preview
+                  {/* Rendered output */}
+                  <div className="bg-surface-container-lowest rounded-lg p-8 flex flex-col">
+                    <div className="text-[0.6875rem] font-bold uppercase tracking-wide text-on-surface-variant mb-5">
+                      Rendered Output
+                    </div>
+                    <div className="flex-1">
+                      <A2UIRenderer spec={{
+                        components: [{
+                          type: "row",
+                          props: { gap: 4 },
+                          children: [
+                            { type: "risk-metric-card", props: { title: "Fraud Score", value: 87, variant: "danger", trend: "up", subtitle: "Last 7 days" } },
+                            { type: "risk-metric-card", props: { title: "Compliance", value: "94%", variant: "success", trend: "up", subtitle: "Monthly" } },
+                          ],
+                        }],
+                      }} />
+                    </div>
+                  </div>
+                </div>
               </div>
-              <Link href="/playground" className="text-xs text-blue-500 hover:text-blue-700 transition">
-                Open full playground →
+
+              <div className="bg-surface-container rounded-lg p-6 flex items-start gap-4">
+                <span className="material-symbols-outlined text-primary text-lg mt-0.5">security</span>
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.6]">
+                  <span className="font-semibold text-on-surface">Only catalog types are allowed.</span>{" "}
+                  If the agent writes <code className="text-xs bg-surface-container-high px-1.5 py-0.5 rounded font-mono">type: &quot;custom-widget&quot;</code>,
+                  the renderer rejects it. The catalog defines what&apos;s possible.
+                </p>
+              </div>
+
+              <Link href="/playground" className="text-primary font-semibold text-sm hover:underline inline-block">
+                Try it in the playground →
               </Link>
             </div>
+          )}
 
-            <div className="space-y-4">
-              {COMPONENT_PREVIEWS.map((preview) => (
-                <div key={preview.label} className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-3">
-                    {preview.label}
-                  </div>
-                  <A2UIRenderer spec={preview.spec} />
+          {/* ── Layer 3: Pre-built Views ── */}
+          {activeLayer === 3 && (
+            <div className="space-y-10">
+              {/* Input → Output */}
+              <div className="bg-surface-container rounded-lg p-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-[0.6rem] font-bold uppercase tracking-widest text-on-surface-variant/50 shrink-0">Input</span>
+                  <Tag>Component Catalog</Tag>
+                  <Tag>design.md</Tag>
+                  <span className="text-on-surface-variant mx-1">→</span>
+                  <span className="text-sm font-semibold text-on-surface">Claude (Dev-time)</span>
+                  <span className="text-on-surface-variant mx-1">→</span>
+                  <span className="text-[0.6rem] font-bold uppercase tracking-widest text-on-surface-variant/50 shrink-0">Output</span>
+                  <Tag highlight>Pre-built Views</Tag>
                 </div>
-              ))}
+              </div>
+
+              <div className="max-w-2xl">
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.6]">
+                  Layer 2 gave us primitives. Now Claude composes those same
+                  components into{" "}
+                  <span className="font-semibold text-on-surface">complete views</span> at
+                  dev time — reviewed, tested, and shipped as part of the product.
+                </p>
+              </div>
+
+              {/* Composite view: CFO Risk Dashboard */}
+              <div className="bg-surface-container-lowest rounded-lg p-8 space-y-6">
+                <div className="flex items-center justify-between">
+                  <div className="text-[0.6875rem] font-bold uppercase tracking-[0.15em] text-on-surface-variant">
+                    CFO Risk Dashboard — composed from catalog
+                  </div>
+                  <div className="flex gap-1.5">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">CFOSummaryCard</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">RiskMetricCard</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">StatCard</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">TransactionList</span>
+                  </div>
+                </div>
+
+                <CFOSummaryCard
+                  summary="Weekly risk exposure has increased 15% driven by cross-border transactions to high-risk jurisdictions."
+                  highlights={["3 transactions flagged for immediate review", "KYC pending for 2 merchants"]}
+                  totalExposure={136450}
+                  recommendation="Hold Panama corridor pending AML review."
+                />
+
+                <div className="grid grid-cols-3 gap-5">
+                  <RiskMetricCard title="Fraud Score" value={87} variant="danger" trend="up" subtitle="Last 7 days" />
+                  <StatCard label="Flagged" value={23} description="Pending review" />
+                  <StatCard label="Resolved" value={18} description="This week" />
+                </div>
+
+                <TransactionList
+                  title="Flagged Transactions"
+                  transactions={[
+                    { id: "TXN-4821", date: "2026-03-17", amount: 47200, merchant: "GlobalTrade Panama", category: "Wire Transfer", riskScore: 82, flagged: true, status: "pending", country: "Panama", reviewedBy: null },
+                    { id: "TXN-4835", date: "2026-03-17", amount: 31500, merchant: "EuroCorp Cyprus", category: "Wire Transfer", riskScore: 76, flagged: true, status: "under_review", country: "Cyprus", reviewedBy: null },
+                    { id: "TXN-4912", date: "2026-03-18", amount: 57750, merchant: "Caribbean Holdings", category: "Wire Transfer", riskScore: 91, flagged: true, status: "pending", country: "Cayman Islands", reviewedBy: null },
+                  ]}
+                />
+              </div>
+
+              {/* Callout */}
+              <div className="bg-surface-container rounded-lg p-6 flex items-start gap-4">
+                <span className="material-symbols-outlined text-primary text-lg mt-0.5">layers</span>
+                <p className="text-[0.875rem] text-on-surface-variant leading-[1.6]">
+                  <span className="font-semibold text-on-surface">Same catalog, bigger composition.</span>{" "}
+                  Every component in this dashboard comes from the Layer 2 catalog.
+                  Claude just wires them together into a ready-to-ship view.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════
+          ACCUMULATED SPEC — grows with each layer
+      ══════════════════════════════════════════════════════════════ */}
+      <section className="px-8 md:px-20 py-14 bg-surface-container">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-primary mb-5">
+            Accumulated Spec — after Layer {activeLayer}
+          </div>
+          <div className="flex flex-wrap gap-2.5 mb-5">
+            {SPEC_ITEMS.filter((item) => item.layer <= activeLayer).map((item) => (
+              <span
+                key={item.label}
+                className={`px-3 py-1.5 rounded text-xs font-semibold transition-all ${
+                  item.layer === activeLayer
+                    ? "bg-primary text-on-primary"
+                    : item.primary
+                      ? "bg-primary-container text-on-primary-container"
+                      : "bg-surface-container text-on-surface-variant"
+                }`}
+              >
+                {item.label}
+                {item.layer === activeLayer && " ✦"}
+              </span>
+            ))}
+          </div>
+          <p className="text-sm text-on-surface-variant">
+            {activeLayer === 3
+              ? "This is everything the runtime agent has to work with. Act 2 shows how agents consume it at different trust levels."
+              : `${SPEC_ITEMS.filter((s) => s.layer <= activeLayer).length} items so far. Navigate right to see what the next layer adds.`}
+          </p>
+        </div>
+      </section>
+
+      {/* ── design.md modal ── */}
+      {showDesignMd && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 backdrop-blur-sm"
+          onClick={() => setShowDesignMd(false)}
+        >
+          <div
+            className="bg-surface rounded-lg shadow-[0_24px_48px_rgba(17,48,105,0.06)] max-w-2xl w-full mx-4 max-h-[80vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-8 py-5">
+              <span className="text-sm font-bold text-on-surface">design.md</span>
+              <button
+                onClick={() => setShowDesignMd(false)}
+                className="material-symbols-outlined text-on-surface-variant hover:text-on-surface transition cursor-pointer text-xl"
+              >
+                close
+              </button>
+            </div>
+            <div className="overflow-y-auto px-8 pb-8">
+              <div className="bg-[#0f172a] rounded-lg p-6 text-xs font-mono text-[#94a3b8] leading-relaxed">
+                <pre className="whitespace-pre-wrap">{`# Design System Strategy: Editorial Engineering
+
+## 1. Overview & Creative North Star
+Creative North Star: The Living Manuscript
+
+This design system is engineered to feel less like
+a "web application" and more like a high-end
+technical journal. The aesthetic identity is rooted
+in Dramatic Minimalism.
+
+## 2. Colors
+Palette: sophisticated interplay of slate and cool
+grays, punctuated by a singular, electric Indigo.
+
+- Base Foundation: surface (#FAF8FF)
+- The Accent: primary (#494BD6) — reserved for
+  interactive triggers and status badges
+- Text: on-surface (#113069), on-surface-variant
+  (#445D99)
+
+### The "No-Line" Rule
+Standard 1px borders are strictly prohibited for
+sectioning. Boundaries must be defined through
+tonal shifts.
+
+### Surface Hierarchy
+- Level 0: surface (#FAF8FF)
+- Level 1: surface-container-low (#F2F3FF)
+- Level 2: surface-container (#EAEDFF)
+- Level 3: surface-container-highest (#D9E2FF)
+
+## 3. Typography
+Inter — Dramatic Scale Contrast
+
+- Display-LG (3.5rem): Act titles, massive
+- Headline-MD (1.75rem): Sub-narratives
+- Body-MD (0.875rem): Workhorse, line-height 1.6
+- Label-SM (0.6875rem): All-caps, letter-spacing
+
+## 4. Elevation & Depth
+Depth is a function of light and tone, not shadow.
+Avoid drop shadows — use Tonal Layering.
+
+### Glassmorphism
+- Background: surface at 80% opacity
+- Backdrop-blur: 12px
+
+## 5. Components
+- Act Badges: primary-container + on-primary-container
+- Primary Buttons: gradient primary → primary-dim
+- Editorial Cards: surface-container-lowest, no border
+- Technical Inputs: underline-only, focus → primary
+
+## 6. Do's and Don'ts
+✓ spacing-20 (7rem) between major Acts
+✓ on-surface-variant for captions
+✗ Never use #000000 — use on-surface palette
+✗ Never crowd the screen — increase surface area
+✗ No rounded corners larger than 0.5rem`}</pre>
+              </div>
             </div>
           </div>
-
-          {/* Predefined view */}
-          <div className="space-y-3">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              Predefined View — CashFlowForecast
-            </div>
-            <MCPAppFrame
-              url="/mcp-apps/cashflow-forecast.html"
-              title="CashFlowForecast — Stitch-generated, delivered whole"
-              height={300}
-            />
-            <p className="text-xs text-slate-500">
-              Some views are generated complete — not composed from parts, but
-              delivered whole as standalone capabilities. These become the
-              &quot;pre-built&quot; tier of the UX spectrum.
-            </p>
-          </div>
-
-          {/* Spec tag summary — accumulated */}
-          <div className="flex items-center gap-2 text-xs flex-wrap">
-            <span className="text-slate-400 font-medium">The spec now:</span>
-            <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-600 font-medium">design.md</span>
-            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 font-medium">HTML / CSS</span>
-            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">A11y</span>
-            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">Compliance</span>
-            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">Content</span>
-            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-medium">Security</span>
-            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-medium">Component Catalog</span>
-            <span className="px-2 py-0.5 rounded bg-violet-50 text-violet-600 font-medium">Predefined Views</span>
-          </div>
         </div>
+      )}
 
-        {/* ════════════════════════════════════════════════════════════════
-            LAYER 3: Runtime Agents → The Spec in Action
-        ════════════════════════════════════════════════════════════════ */}
-        <div className="space-y-6 border-t border-slate-100 pt-12">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-blue-500">
-              Layer 3
-            </span>
-            <h3 className="text-xl font-bold text-slate-800 mt-1">
-              Runtime Agents → The Spec in Action
-            </h3>
-            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-              Runtime agents consume different layers of the accumulated spec.
-              Which layer they use determines the trust level — and that&apos;s the
-              UX spectrum you&apos;ll see in Act 2.
-            </p>
-          </div>
+      {/* ── Fixed side arrows ── */}
+      {activeLayer > 1 ? (
+        <button
+          onClick={() => setActiveLayer(activeLayer - 1)}
+          className="fixed left-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-surface-container-high/80 backdrop-blur-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-all cursor-pointer shadow-[0_8px_24px_rgba(17,48,105,0.06)]"
+          title={LAYERS[activeLayer - 2].label}
+        >
+          <span className="material-symbols-outlined text-xl">chevron_left</span>
+        </button>
+      ) : (
+        <Link
+          href="/"
+          className="fixed left-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-surface-container-high/80 backdrop-blur-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-all shadow-[0_8px_24px_rgba(17,48,105,0.06)]"
+          title="Home"
+        >
+          <span className="material-symbols-outlined text-xl">chevron_left</span>
+        </Link>
+      )}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link
-              href="/static-ux"
-              className="group rounded-xl border border-violet-200 bg-violet-50/50 p-5 transition hover:shadow-md hover:border-violet-300"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-0.5 rounded bg-violet-50 text-violet-600 text-[10px] font-medium uppercase tracking-wide">
-                  Predefined Views
-                </span>
-              </div>
-              <h4 className="text-sm font-semibold text-slate-800 mb-1">
-                Pre-built UX
-              </h4>
-              <p className="text-xs text-slate-600 mb-3">
-                Agent routes to complete, pre-built views. Lowest trust —
-                output is predetermined.
-              </p>
-              <span className="text-xs text-violet-600 group-hover:text-violet-800 transition">
-                See it live →
-              </span>
-            </Link>
-
-            <Link
-              href="/dynamic-ux"
-              className="group rounded-xl border border-blue-200 bg-blue-50/50 p-5 transition hover:shadow-md hover:border-blue-300"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-medium uppercase tracking-wide">
-                  Component Catalog
-                </span>
-              </div>
-              <h4 className="text-sm font-semibold text-slate-800 mb-1">
-                Composed UX
-              </h4>
-              <p className="text-xs text-slate-600 mb-3">
-                Agent assembles screens from catalog components. Medium trust —
-                flexible but governed.
-              </p>
-              <span className="text-xs text-blue-600 group-hover:text-blue-800 transition">
-                See it live →
-              </span>
-            </Link>
-
-            <Link
-              href="/generative-ux"
-              className="group rounded-xl border border-purple-200 bg-purple-50/50 p-5 transition hover:shadow-md hover:border-purple-300"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-600 text-[10px] font-medium uppercase tracking-wide">
-                  design.md
-                </span>
-              </div>
-              <h4 className="text-sm font-semibold text-slate-800 mb-1">
-                Generated UX
-              </h4>
-              <p className="text-xs text-slate-600 mb-3">
-                Agent writes HTML from scratch, styled by design.md. Highest
-                trust — maximum flexibility.
-              </p>
-              <span className="text-xs text-purple-600 group-hover:text-purple-800 transition">
-                See it live →
-              </span>
-            </Link>
-          </div>
-
-          <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 text-center">
-            <p className="text-xs text-slate-500">
-              The same spec, consumed at three trust levels. The agent doesn&apos;t
-              choose the trust level — the platform does. That&apos;s the control plane.
-            </p>
-          </div>
-        </div>
-
-        {/* Nav */}
-        <div className="flex justify-end pt-2 border-t border-slate-100">
-          <Link href="/static-ux" className="text-sm text-slate-500 hover:text-blue-600 transition">
-            Next: Act 2 — The UX Spectrum →
-          </Link>
-        </div>
-      </div>
-    </div>
+      {activeLayer < 3 ? (
+        <button
+          onClick={() => setActiveLayer(activeLayer + 1)}
+          className="fixed right-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-surface-container-high/80 backdrop-blur-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-all cursor-pointer shadow-[0_8px_24px_rgba(17,48,105,0.06)]"
+          title={LAYERS[activeLayer].label}
+        >
+          <span className="material-symbols-outlined text-xl">chevron_right</span>
+        </button>
+      ) : (
+        <Link
+          href="/static-ux"
+          className="fixed right-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-surface-container-high/80 backdrop-blur-sm flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-all shadow-[0_8px_24px_rgba(17,48,105,0.06)]"
+          title="Act 2: Pre-built UX"
+        >
+          <span className="material-symbols-outlined text-xl">chevron_right</span>
+        </Link>
+      )}
+    </main>
   );
 }

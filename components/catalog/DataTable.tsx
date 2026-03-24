@@ -8,16 +8,16 @@ interface DataTableProps {
 
 export default function DataTable({ title, columns = [], rows = [] }: DataTableProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+    <div className="rounded-lg bg-surface-container-lowest overflow-hidden">
       {title && (
-        <div className="px-5 py-3 border-b border-slate-100 bg-slate-50">
-          <h3 className="font-semibold text-slate-800">{title}</h3>
+        <div className="px-5 py-3 bg-surface-container-low">
+          <h3 className="font-semibold text-on-surface">{title}</h3>
         </div>
       )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-100 text-left text-xs uppercase text-slate-500">
+            <tr className="bg-surface-container-low text-left text-[0.6875rem] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
               {columns.map((col) => (
                 <th key={col} className="px-5 py-3">{col}</th>
               ))}
@@ -25,7 +25,7 @@ export default function DataTable({ title, columns = [], rows = [] }: DataTableP
           </thead>
           <tbody>
             {rows.map((row, i) => (
-              <tr key={i} className="border-b border-slate-50 hover:bg-slate-50">
+              <tr key={i} className="hover:bg-surface-container-low">
                 {columns.map((col) => (
                   <td key={col} className="px-5 py-3">{row[col] ?? ""}</td>
                 ))}

@@ -6,13 +6,13 @@ interface TextProps {
 }
 
 const variantStyles: Record<string, string> = {
-  h1: "text-4xl font-black text-slate-900 tracking-tight",
-  h2: "text-2xl font-bold text-slate-900",
-  h3: "text-xl font-semibold text-slate-800",
-  h4: "text-lg font-semibold text-slate-800",
-  h5: "text-base font-medium text-slate-700",
-  caption: "text-xs font-medium uppercase tracking-wide text-slate-500",
-  body: "text-sm text-slate-600 leading-relaxed",
+  h1: "text-4xl font-black text-on-surface tracking-tight",
+  h2: "text-2xl font-bold text-on-surface",
+  h3: "text-xl font-semibold text-on-surface",
+  h4: "text-lg font-semibold text-on-surface",
+  h5: "text-base font-medium text-on-surface",
+  caption: "text-[0.6875rem] font-bold uppercase tracking-[0.05em] text-on-surface-variant",
+  body: "text-sm text-on-surface-variant leading-relaxed",
 };
 
 export default function Text({ text, variant = "body" }: TextProps) {

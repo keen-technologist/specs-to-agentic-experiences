@@ -154,6 +154,11 @@ function createMcpServer() {
     td { padding: 8px 12px; border-bottom: 1px solid #f3f3f7; }
     .score-bar { height: 6px; border-radius: 3px; background: #f3f3f7; margin-top: 4px; }
     .score-fill { height: 100%; border-radius: 3px; }
+    .action-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 100px; border: none; cursor: pointer; transition: opacity 0.15s; }
+    .action-btn:hover { opacity: 0.85; }
+    .action-btn-primary { background: #003ec7; color: #fff; }
+    .action-btn-secondary { background: #dde1ff; color: #003ec7; }
+    .actions-row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
   `;
 
   server.registerResource("fraud-viewer", "resource://banking/fraud-viewer",
@@ -162,13 +167,18 @@ function createMcpServer() {
       contents: [{
         uri: "resource://banking/fraud-viewer", mimeType: "text/html",
         text: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${VIEWER_STYLES}</style></head><body>
-<div class="card" id="app"><h2>Fraud Analysis</h2><p class="subtitle" id="subtitle">Loading...</p><div class="row" id="metrics"></div><div class="list" id="reasons"></div></div>
+<div class="card" id="app"><h2>Fraud Analysis</h2><p class="subtitle" id="subtitle">Loading...</p><div class="row" id="metrics"></div><div class="list" id="reasons"></div><div class="actions-row" id="actions"></div></div>
 <script>
+let _data={};
+function sendAction(msg){window.parent.postMessage({type:'copilot-action',message:msg},'*');}
 function renderFraud(r,input){
+  _data=r;
   document.getElementById('subtitle').textContent=(r.transactionId||input.transactionId||'N/A')+' — '+(r.merchant||'Unknown');
   const c=r.score>75?'#952200':r.score>40?'#a16207':'#16a34a';
   document.getElementById('metrics').innerHTML='<div class="metric"><div class="label">Risk Score</div><div class="value" style="color:'+c+'">'+r.score+'</div><div class="score-bar"><div class="score-fill" style="width:'+r.score+'%;background:'+c+'"></div></div></div><div class="metric"><div class="label">Amount</div><div class="value">$'+(r.amount||0).toLocaleString()+'</div></div><div class="metric"><div class="label">Country</div><div class="value" style="font-size:16px">'+(r.country||'N/A')+'</div></div>';
   document.getElementById('reasons').innerHTML='<div class="label" style="margin-top:16px;margin-bottom:8px">Risk Factors</div>'+(r.reasons||[]).map(function(x){return'<div class="list-item">'+x+'</div>'}).join('');
+  var m=r.merchant||'Unknown';
+  document.getElementById('actions').innerHTML='<button class="action-btn action-btn-primary" onclick="sendAction(\\'Run KYC verification on '+m.replace(/'/g,"")+'\\')">Verify Merchant (KYC)</button>'+(r.score>75?'<button class="action-btn action-btn-secondary" onclick="sendAction(\\'Show all high-risk transactions\\')">View All High-Risk</button>':'');
 }
 let _input={};
 window.addEventListener('message',(e)=>{
@@ -196,14 +206,17 @@ window.addEventListener('message',(e)=>{
       contents: [{
         uri: "resource://banking/kyc-viewer", mimeType: "text/html",
         text: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${VIEWER_STYLES}</style></head><body>
-<div class="card" id="app"><h2>KYC Verification</h2><p class="subtitle" id="subtitle">Loading...</p><div class="row" id="metrics"></div><div id="details" style="margin-top:16px"></div></div>
+<div class="card" id="app"><h2>KYC Verification</h2><p class="subtitle" id="subtitle">Loading...</p><div class="row" id="metrics"></div><div id="details" style="margin-top:16px"></div><div class="actions-row" id="actions"></div></div>
 <script>
+function sendAction(msg){window.parent.postMessage({type:'copilot-action',message:msg},'*');}
 function renderKYC(r){
   document.getElementById('subtitle').textContent=r.merchantName||'Unknown';
   const st=r.status==='verified'?'tag-green':r.status==='failed'?'tag-red':'tag-yellow';
   const rt=r.riskLevel==='high'?'tag-red':r.riskLevel==='medium'?'tag-yellow':'tag-green';
   document.getElementById('metrics').innerHTML='<div class="metric"><div class="label">Status</div><div style="margin-top:8px"><span class="tag '+st+'">'+(r.status||'unknown').toUpperCase()+'</span></div></div><div class="metric"><div class="label">Risk Level</div><div style="margin-top:8px"><span class="tag '+rt+'">'+(r.riskLevel||'unknown').toUpperCase()+'</span></div></div>';
   document.getElementById('details').innerHTML='<div class="label">Details</div><p style="margin-top:8px;font-size:13px;color:#434656">'+(r.details||'')+'</p>';
+  var m=r.merchantName||'Unknown';
+  document.getElementById('actions').innerHTML='<button class="action-btn action-btn-primary" onclick="sendAction(\\'Show all transactions for '+m.replace(/'/g,"")+'\\')">View Transactions</button><button class="action-btn action-btn-secondary" onclick="sendAction(\\'Analyze the highest-risk transaction for fraud\\')">Analyze Top Risk</button>';
 }
 window.addEventListener('message',(e)=>{
   const d=e.data;if(!d)return;
@@ -228,17 +241,23 @@ window.addEventListener('message',(e)=>{
     async () => ({
       contents: [{
         uri: "resource://banking/transaction-viewer", mimeType: "text/html",
-        text: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${VIEWER_STYLES}</style></head><body>
-<div class="card" id="app"><h2>Transaction Results</h2><p class="subtitle" id="subtitle">Loading...</p><table><thead><tr><th>ID</th><th>Merchant</th><th>Amount</th><th>Risk</th><th>Status</th><th>Country</th></tr></thead><tbody id="tbody"></tbody></table></div>
+        text: `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${VIEWER_STYLES}
+    tr.clickable { cursor: pointer; transition: background 0.15s; }
+    tr.clickable:hover { background: #f3f3f7; }
+    .click-hint { font-size: 11px; color: #434656; margin-top: 12px; font-style: italic; }
+</style></head><body>
+<div class="card" id="app"><h2>Transaction Results</h2><p class="subtitle" id="subtitle">Loading...</p><table><thead><tr><th>ID</th><th>Merchant</th><th>Amount</th><th>Risk</th><th>Status</th><th>Country</th></tr></thead><tbody id="tbody"></tbody></table><p class="click-hint" id="hint"></p></div>
 <script>
+function sendAction(msg){window.parent.postMessage({type:'copilot-action',message:msg},'*');}
 function renderTxns(r){
   const txns=r.transactions||[];
   document.getElementById('subtitle').textContent=r.count+' transaction'+(r.count!==1?'s':'')+' found';
   document.getElementById('tbody').innerHTML=txns.map(function(t){
     const c=t.riskScore>75?'#952200':t.riskScore>40?'#a16207':'#16a34a';
     const s=t.status==='approved'?'tag-green':t.status==='declined'?'tag-red':t.status==='under_review'?'tag-yellow':'tag-blue';
-    return'<tr><td style="font-weight:600">'+t.id+'</td><td>'+t.merchant+'</td><td>$'+t.amount.toLocaleString()+'</td><td style="color:'+c+';font-weight:600">'+t.riskScore+'</td><td><span class="tag '+s+'">'+t.status.replace('_',' ')+'</span></td><td>'+t.country+'</td></tr>';
+    return'<tr class="clickable" onclick="sendAction(\\'Analyze '+t.id+' for fraud\\')"><td style="font-weight:600">'+t.id+'</td><td>'+t.merchant+'</td><td>$'+t.amount.toLocaleString()+'</td><td style="color:'+c+';font-weight:600">'+t.riskScore+'</td><td><span class="tag '+s+'">'+t.status.replace('_',' ')+'</span></td><td>'+t.country+'</td></tr>';
   }).join('');
+  if(txns.length>0) document.getElementById('hint').textContent='Click any row to analyze that transaction for fraud';
 }
 window.addEventListener('message',(e)=>{
   const d=e.data;if(!d)return;

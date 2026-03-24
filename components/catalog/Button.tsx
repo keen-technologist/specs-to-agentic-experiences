@@ -12,13 +12,13 @@ interface ButtonProps {
 
 const variantStyles: Record<string, string> = {
   primary:
-    "bg-gradient-to-br from-[#0052FF] to-[#3378FF] text-white hover:from-[#0047E0] hover:to-[#2A6AE0] shadow-sm",
+    "bg-primary text-on-primary hover:opacity-90 shadow-sm",
   secondary:
-    "bg-slate-100 text-slate-800 hover:bg-slate-200",
+    "bg-surface-container text-on-surface hover:bg-surface-container-high",
   outline:
-    "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50",
+    "bg-surface-container-lowest text-on-surface hover:bg-surface-container-low",
   ghost:
-    "bg-transparent text-slate-600 hover:bg-slate-100",
+    "bg-transparent text-on-surface-variant hover:bg-surface-container",
 };
 
 export default function Button({

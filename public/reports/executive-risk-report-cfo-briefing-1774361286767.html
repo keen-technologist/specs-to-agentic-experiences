@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Executive Risk Report</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 32px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* HEADER */
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+    .report-header .brand { font-size: 13px; color: #64748b; letter-spacing: 1px; text-transform: uppercase; }
+    .report-header h1 { font-size: 26px; font-weight: 700; color: #f8fafc; margin: 4px 0; }
+    .report-header .subtitle { font-size: 13px; color: #94a3b8; }
+    .report-header .meta { text-align: right; font-size: 12px; color: #64748b; }
+    .report-header .meta span { display: block; margin-bottom: 3px; }
+    .confidential {
+      display: inline-block;
+      background: #7f1d1d;
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-top: 6px;
+    }
+
+    /* SECTION TITLES */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1e3a5f;
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .kpi-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .kpi-card.danger { border-left: 4px solid #ef4444; }
+    .kpi-card.warning { border-left: 4px solid #f59e0b; }
+    .kpi-card.success { border-left: 4px solid #22c55e; }
+    .kpi-card.info { border-left: 4px solid #38bdf8; }
+    .kpi-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
+    .kpi-value { font-size: 26px; font-weight: 700; color: #f8fafc; margin: 4px 0; }
+    .kpi-sub { font-size: 12px; color: #64748b; }
+
+    /* ALERT BOX */
+    .alert-box {
+      background: #1c0a0a;
+      border: 1px solid #7f1d1d;
+      border-left: 4px solid #ef4444;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 32px;
+    }
+    .alert-box .alert-title { color: #f87171; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+    .alert-box ul { padding-left: 18px; color: #fca5a5; font-size: 13px; }
+    .alert-box ul li { margin-bottom: 5px; }
+
+    /* TWO COLUMN LAYOUT */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+
+    /* CARDS */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    /* TABLES */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: #0f172a; }
+    th { padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; border-bottom: 1px solid #334155; }
+    td { padding: 10px 12px; border-bottom: 1px solid #1e293b; color: #cbd5e1; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #263347; }
+
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-danger { background: #7f1d1d; color: #fca5a5; }
+    .badge-warning { background: #78350f; color: #fcd34d; }
+    .badge-success { background: #14532d; color: #86efac; }
+    .badge-info { background: #0c2a4a; color: #7dd3fc; }
+    .badge-neutral { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+
+    /* RISK SCORE BAR */
+    .risk-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .risk-bar-bg { background: #0f172a; border-radius: 999px; height: 7px; flex: 1; min-width: 60px; }
+    .risk-bar-fill { height: 7px; border-radius: 999px; }
+    .risk-num { font-size: 12px; font-weight: 700; min-width: 26px; text-align: right; }
+
+    /* JURISDICTION TABLE */
+    .jurisdiction-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #1e3a5f; font-size: 13px; }
+    .jurisdiction-row:last-child { border-bottom: none; }
+
+    /* RECOMMENDATION BOX */
+    .rec-box {
+      background: #0c1f3a;
+      border: 1px solid #1e3a5f;
+      border-left: 4px solid #38bdf8;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .rec-box .rec-title { font-weight: 700; color: #7dd3fc; font-size: 13px; margin-bottom: 6px; }
+    .rec-box p { color: #94a3b8; font-size: 13px; }
+
+    /* FOOTER */
+    .report-footer {
+      border-top: 1px solid #334155;
+      margin-top: 36px;
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #475569;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+    .mt-0 { margin-top: 0; }
+    .mb-16 { margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="report-header">
+    <div>
+      <div class="brand">🏦 Banking Intelligence Platform</div>
+      <h1>Executive Risk Report</h1>
+      <div class="subtitle">Transaction Risk Briefing — Period: March 13–18, 2026</div>
+      <div class="confidential">⚠ Confidential — CFO Eyes Only</div>
+    </div>
+    <div class="meta">
+      <span><strong>Prepared:</strong> March 18, 2026</span>
+      <span><strong>Report ID:</strong> RPT-2026-031801</span>
+      <span><strong>Transactions Reviewed:</strong> 12</span>
+      <span><strong>Generated by:</strong> Banking Intelligence Agent</span>
+    </div>
+  </div>
+
+  <!-- KPI GRID -->
+  <div class="section-title">Portfolio Overview</div>
+  <div class="kpi-grid">
+    <div class="kpi-card info">
+      <div class="kpi-label">Total Transaction Volume</div>
+      <div class="kpi-value">$273,835</div>
+      <div class="kpi-sub">Across all 12 transactions</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-label">High-Risk Exposure</div>
+      <div class="kpi-value">$261,450</div>
+      <div class="kpi-sub">95.5% of total volume — 6 transactions</div>
+    </div>
+    <div class="kpi-card warning">
+      <div class="kpi-label">Pending / Under Review</div>
+      <div class="kpi-value">6</div>
+      <div class="kpi-sub">3 pending · 3 under review</div>
+    </div>
+    <div class="kpi-card success">
+      <div class="kpi-label">Auto-Approved (Low Risk)</div>
+      <div class="kpi-value">6</div>
+      <div class="kpi-sub">Avg risk score: 6.3 / 100</div>
+    </div>
+  </div>
+
+  <!-- CRITICAL ALERT -->
+  <div class="alert-box">
+    <div class="alert-title">🚨 CRITICAL — Immediate Action Required</div>
+    <ul>
+      <li><strong>TXN-003:</strong> $78,500 wire to "Unknown Shell Corp" in Panama — Risk Score 95 — NOT flagged, NOT reviewed. Highest priority escalation.</li>
+      <li><strong>TXN-011:</strong> $62,000 to "Phantom Consulting LLC" in British Virgin Islands — Risk Score 89 — Flagged but unassigned reviewer.</li>
+      <li><strong>TXN-001:</strong> $45,200 to "Offshore Holdings Ltd" in Cayman Islands — Risk Score 92 — Flagged but unassigned reviewer.</li>
+    </ul>
+  </div>
+
+  <!-- HIGH RISK TRANSACTIONS TABLE -->
+  <div class="card mb-16">
+    <div class="section-title mt-0">High-Risk Transaction Detail (Risk Score &gt; 75)</div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Date</th>
+          <th>Merchant</th>
+          <th>Category</th>
+          <th>Country</th>
+          <th>Amount</th>
+          <th>Risk Score</th>
+          <th>Status</th>
+          <th>Flagged</th>
+          <th>Reviewer</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>TXN-003</strong></td>
+          <td>2026-03-16</td>
+          <td>Unknown Shell Corp</td>
+          <td>Wire Transfer</td>
+          <td>🇵🇦 Panama</td>
+          <td><strong>$78,500</strong></td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:95%;background:#ef4444;"></div></div>
+              <span class="risk-num" style="color:#ef4444;">95</span>
+            </div>
+          </td>
+          <td><span class="badge badge-warning">Pending</span></td>
+          <td><span class="badge badge-neutral">No</span></td>
+          <td style="color:#ef4444;">Unassigned</td>
+        </tr>
+        <tr>
+          <td><strong>TXN-001</strong></td>
+          <td>2026-03-17</td>
+          <td>Offshore Holdings Ltd</td>
+          <td>Wire Transfer</td>
+          <td>🇰🇾 Cayman Islands</td>
+          <td><strong>$45,200</strong></td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:92%;background:#ef4444;"></div></div>
+              <span class="risk-num" style="color:#ef4444;">92</span>
+            </div>
+          </td>
+          <td><span class="badge badge-info">Under Review</span></td>
+          <td><span class="badge badge-danger">Yes</span></td>
+          <td style="color:#ef4444;">Unassigned</td>
+        </tr>
+        <tr>
+          <td><strong>TXN-011</strong></td>
+          <td>2026-03-16</td>
+          <td>Phantom Consulting LLC</td>
+          <td>Professional Services</td>
+          <td>🇻🇬 British Virgin Islands</td>
+          <td><strong>$62,000</strong></td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:89%;background:#ef4444;"></div></div>
+              <span class="risk-num" style="color:#ef4444;">89</span>
+            </div>
+          </td>
+          <td><span class="badge badge-info">Under Review</span></td>
+          <td><span class="badge badge-danger">Yes</span></td>
+          <td style="color:#ef4444;">Unassigned</td>
+        </tr>
+        <tr>
+          <td><strong>TXN-002</strong></td>
+          <td>2026-03-18</td>
+          <td>CryptoExchange Pro</td>
+          <td>Cryptocurrency</td>
+          <td>🇸🇬 Singapore</td>
+          <td><strong>$12,750</strong></td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:88%;background:#ef4444;"></div></div>
+              <span class="risk-num" style="color:#ef4444;">88</span>
+            </div>
+          </td>
+          <td><span class="badge badge-warning">Pending</span></td>
+          <td><span class="badge badge-danger">Yes</span></td>
+          <td style="color:#ef4444;">Unassigned</td>
+        </tr>
+        <tr>
+          <td><strong>TXN-009</strong></td>
+          <td>2026-03-17</td>
+          <td>Gemstone Traders Intl</td>
+          <td>Commodities</td>
+          <td>🇿🇦 South Africa</td>
+          <td><strong>$34,100</strong></td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:82%;background:#f59e0b;"></div></div>
+              <span class="risk-num" style="color:#f59e0b;">82</span>
+            </div>
+          </td>
+          <td><span class="badge badge-warning">Pending</span></td>
+          <td><span class="badge badge-neutral">No</span></td>
+          <td style="color:#ef4444;">Unassigned</td>
+        </tr>
+        <tr>
+          <td><strong>TXN-006</strong></td>
+          <td>2026-03-15</td>
+          <td>Rapid Money Transfer</td>
+          <td>Wire Transfer</td>
+          <td>🇳🇬 Nigeria</td>
+          <td><strong>$28,900</strong></td>
+          <td>
+            <div class="risk-bar-wrap">
+              <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:78%;background:#f59e0b;"></div></div>
+              <span class="risk-num" style="color:#f59e0b;">78</span>
+            </div>
+          </td>
+          <td><span class="badge badge-info">Under Review</span></td>
+          <td><span class="badge badge-neutral">No</span></td>
+          <td style="color:#ef4444;">Unassigned</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- JURISDICTION + CATEGORY BREAKDOWN -->
+  <div class="two-col">
+    <div class="card">
+      <div class="section-title">Risk by Jurisdiction</div>
+      <div class="jurisdiction-row">
+        <span>🇵🇦 Panama</span>
+        <span>$78,500</span>
+        <span class="badge badge-danger">Score 95</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🇻🇬 British Virgin Islands</span>
+        <span>$62,000</span>
+        <span class="badge badge-danger">Score 89</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🇰🇾 Cayman Islands</span>
+        <span>$45,200</span>
+        <span class="badge badge-danger">Score 92</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🇿🇦 South Africa</span>
+        <span>$34,100</span>
+        <span class="badge badge-warning">Score 82</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🇳🇬 Nigeria</span>
+        <span>$28,900</span>
+        <span class="badge badge-warning">Score 78</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🇸🇬 Singapore</span>
+        <span>$12,750</span>
+        <span class="badge badge-danger">Score 88</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🇺🇸 United States</span>
+        <span>$6,885</span>
+        <span class="badge badge-success">Score &lt;15</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🇨🇭 Switzerland</span>
+        <span>$5,200</span>
+        <span class="badge badge-neutral">Score 45</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Risk by Transaction Category</div>
+      <div class="jurisdiction-row">
+        <span>💸 Wire Transfer</span>
+        <span>$152,600</span>
+        <span class="badge badge-danger">3 txns · Avg 88.3</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>💼 Professional Services</span>
+        <span>$62,000</span>
+        <span class="badge badge-danger">1 txn · Score 89</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>💎 Commodities</span>
+        <span>$34,100</span>
+        <span class="badge badge-warning">1 txn · Score 82</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🪙 Cryptocurrency</span>
+        <span>$12,750</span>
+        <span class="badge badge-danger">1 txn · Score 88</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🛍 Retail</span>
+        <span>$5,200</span>
+        <span class="badge badge-neutral">1 txn · Score 45</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>✈️ Travel</span>
+        <span>$4,300</span>
+        <span class="badge badge-success">1 txn · Score 15</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>☁️ Technology</span>
+        <span>$1,500</span>
+        <span class="badge badge-success">1 txn · Score 12</span>
+      </div>
+      <div class="jurisdiction-row">
+        <span>🍕 Food / Transport / Media</span>
+        <span>$1,385</span>
+        <span class="badge badge-success">3 txns · Avg 3.3</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL TRANSACTIONS TABLE -->
+  <div class="card mb-16">
+    <div class="section-title mt-0">Complete Transaction Ledger</div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Date</th>
+          <th>Merchant</th>
+          <th>Category</th>
+          <th>Country</th>
+          <th>Amount</th>
+          <th>Risk Score</th>
+          <th>Status</th>
+          <th>Flagged</th>
+          <th>Reviewer</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>TXN-003</td><td>2026-03-16</td><td>Unknown Shell Corp</td><td>Wire Transfer</td><td>Panama</td><td>$78,500.00</td><td style="color:#ef4444;font-weight:700;">95</td><td><span class="badge badge-warning">Pending</span></td><td><span class="badge badge-neutral">No</span></td><td>—</td></tr>
+        <tr><td>TXN-001</td><td>2026-03-17</td><td>Offshore Holdings Ltd</td><td>Wire Transfer</td><td>Cayman Islands</td><td>$45,200.00</td><td style="color:#ef4444;font-weight:700;">92</td><td><span class="badge badge-info">Under Review</span></td><td><span class="badge badge-danger">Yes</span></td><td>—</td></tr>
+        <tr><td>TXN-011</td><td>2026-03-16</td><td>Phantom Consulting LLC</td><td>Professional Services</td><td>British Virgin Islands</td><td>$62,000.00</td><td style="color:#ef4444;font-weight:700;">89</td><td><span class="badge badge-info">Under Review</span></td><td><span class="badge badge-danger">Yes</span></td><td>—</td></tr>
+        <tr><td>TXN-002</td><td>2026-03-18</td><td>CryptoExchange Pro</td><td>Cryptocurrency</td><td>Singapore</td><td>$12,750.00</td><td style="color:#ef4444;font-weight:700;">88</td><td><span class="badge badge-warning">Pending</span></td><td><span class="badge badge-danger">Yes</span></td><td>—</td></tr>
+        <tr><td>TXN-009</td><td>2026-03-17</td><td>Gemstone Traders Intl</td><td>Commodities</td><td>South Africa</td><td>$34,100.00</td><td style="color:#f59e0b;font-weight:700;">82</td><td><span class="badge badge-warning">Pending</span></td><td><span class="badge badge-neutral">No</span></td><td>—</td></tr>
+        <tr><td>TXN-006</td><td>2026-03-15</td><td>Rapid Money Transfer</td><td>Wire Transfer</td><td>Nigeria</td><td>$28,900.00</td><td style="color:#f59e0b;font-weight:700;">78</td><td><span class="badge badge-info">Under Review</span></td><td><span class="badge badge-neutral">No</span></td><td>—</td></tr>
+        <tr><td>TXN-007</td><td>2026-03-18</td><td>Luxury Watches Inc</td><td>Retail</td><td>Switzerland</td><td>$5,200.00</td><td style="color:#fcd34d;font-weight:700;">45</td><td><span class="badge badge-success">Approved</span></td><td><span class="badge badge-neutral">No</span></td><td>J. Smith</td></tr>
+        <tr><td>TXN-012</td><td>2026-03-13</td><td>Delta Airlines</td><td>Travel</td><td>United States</td><td>$4,300.00</td><td style="color:#86efac;font-weight:700;">15</td><td><span class="badge badge-success">Approved</span></td><td><span class="badge badge-neutral">No</span></td><td>auto</td></tr>
+        <tr><td>TXN-005</td><td>2026-03-17</td><td>Amazon Web Services</td><td>Technology</td><td>United States</td><td>$1,500.00</td><td style="color:#86efac;font-weight:700;">12</td><td><span class="badge badge-success">Approved</span></td><td><span class="badge badge-neutral">No</span></td><td>auto</td></tr>
+        <tr><td>TXN-004</td><td>2026-03-18</td><td>Starbucks</td><td>Food &amp; Beverage</td><td>United States</td><td>$320.50</td><td style="color:#86efac;font-weight:700;">5</td><td><span class="badge badge-success">Approved</span></td><td><span class="badge badge-neutral">No</span></td><td>auto</td></tr>
+        <tr><td>TXN-008</td><td>2026-03-14</td><td>Netflix</td><td>Entertainment</td><td>United States</td><td>$890.00</td><td style="color:#86efac;font-weight:700;">3</td><td><span class="badge badge-success">Approved</span></td><td><span class="badge badge-neutral">No</span></td><td>auto</td></tr>
+        <tr><td>TXN-010</td><td>2026-03-18</td><td>Uber</td><td>Transportation</td><td>United States</td><td>$175.00</td><td style="color:#86efac;font-weight:700;">2</td><td><span class="badge badge-success">Approved</span></td><td><span class="badge badge-neutral">No</span></td><td>auto</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="section-title">Strategic Recommendations</div>
+
+  <div class="rec-box">
+    <div class="rec-title">🔴 Priority 1 — Escalate TXN-003 Immediately</div>
+    <p>The $78,500 wire transfer to "Unknown Shell Corp" in Panama carries the highest risk score in the portfolio (95/100) and remains unflagged and unreviewed. This transaction exhibits all hallmarks of potential money laundering. Assign a senior compliance officer immediately and consider transaction freeze pending investigation.</p>
+  </div>
+
+  <div class="rec-box">
+    <div class="rec-title">🔴 Priority 2 — Assign Reviewers to All 6 High-Risk Transactions</div>
+    <p>All 6 high-risk transactions currently have no assigned reviewer. This represents a significant compliance gap. AML policy requires human review for any transaction with a risk score above 75 within 24 hours of detection.</p>
+  </div>
+
+  <div class="rec-box">
+    <div class="rec-title">🟡 Priority 3 — Initiate KYC Verification for 3 Merchants</div>
+    <p>Unknown Shell Corp, Phantom Consulting LLC, and Gemstone Traders Intl have no verified KYC records on file. All three operate in high-risk jurisdictions. KYC checks should be initiated immediately before any further transactions are processed.</p>
+  </div>
+
+  <div class="rec-box">
+    <div class="rec-title">🟡 Priority 4 — Evaluate SAR Filing for Offshore Transactions</div>
+    <p>TXN-001, TXN-003, and TXN-011 collectively represent $185,700 in exposure to known offshore secrecy jurisdictions (Panama, Cayman Islands, British Virgin Islands). Legal and compliance teams should evaluate whether Suspicious Activity Reports (SARs) must be filed under FinCEN obligations within the mandatory 30-day window.</p>
+  </div>
+
+  <div class="rec-box">
+    <div class="rec-title">🔵 Priority 5 — Review Flagging Logic for Risk Score Threshold</div>
+    <p>TXN-003 (score 95) and TXN-009 (score 82) were not automatically flagged despite exceeding the high-risk threshold. The automated flagging engine should be audited to close this detection gap. Consider lowering the auto-flag threshold from 90 to 75.</p>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="report-footer">
+    <span>Banking Intelligence Platform — Confidential Internal Report</span>
+    <span>Report ID: RPT-2026-031801 | Generated: March 18, 2026 | For CFO Use Only</span>
+  </div>
+
+</body>
+</html>

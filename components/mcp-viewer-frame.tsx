@@ -6,12 +6,14 @@ interface McpViewerFrameProps {
   resourceUri: string;
   toolResult: string;
   toolInput?: Record<string, unknown>;
+  onAction?: (message: string) => void;
 }
 
 export function McpViewerFrame({
   resourceUri,
   toolResult,
   toolInput,
+  onAction,
 }: McpViewerFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState<string | null>(null);
@@ -27,6 +29,7 @@ export function McpViewerFrame({
       .catch((e) => setError(e.message));
   }, [resourceUri]);
 
+  // Send tool data to iframe on load
   useEffect(() => {
     if (!html || !iframeRef.current) return;
 
@@ -56,6 +59,21 @@ export function McpViewerFrame({
     return () => iframe.removeEventListener("load", sendData);
   }, [html, toolResult, toolInput]);
 
+  // Listen for action messages from iframe (bidirectional communication)
+  useEffect(() => {
+    if (!onAction) return;
+
+    const handleMessage = (e: MessageEvent) => {
+      const d = e.data;
+      if (d?.type === "copilot-action" && typeof d.message === "string") {
+        onAction(d.message);
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [onAction]);
+
   if (error) {
     return (
       <div className="text-xs text-red-500 p-2 rounded bg-red-50">
@@ -66,8 +84,8 @@ export function McpViewerFrame({
 
   if (!html) {
     return (
-      <div className="flex items-center gap-2 text-xs text-slate-500 p-3">
-        <span className="inline-block w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
+      <div className="flex items-center gap-2 text-xs text-on-surface-variant p-3">
+        <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
         Loading viewer...
       </div>
     );

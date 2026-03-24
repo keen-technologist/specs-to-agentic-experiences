@@ -34,7 +34,7 @@ export default function ChoicePicker({
   return (
     <div className="space-y-2">
       {label && (
-        <span className="block text-xs font-medium uppercase tracking-wide text-slate-500">
+        <span className="block text-[0.6875rem] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
           {label}
         </span>
       )}
@@ -47,8 +47,8 @@ export default function ChoicePicker({
               onClick={() => toggle(option)}
               className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition ${
                 isActive
-                  ? "bg-[#0052FF] text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-primary text-on-primary"
+                  : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
               }`}
             >
               {option}

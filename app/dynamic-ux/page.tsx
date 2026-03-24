@@ -1,21 +1,58 @@
 "use client";
 
 import { useCopilotReadable, useCopilotAction } from "@copilotkit/react-core";
-import { CopilotPopup } from "@copilotkit/react-ui";
-import { useState, useRef, useEffect } from "react";
+import { CopilotSidebar } from "@copilotkit/react-ui";
+import { useState, useEffect, useCallback } from "react";
 import { transactions } from "@/lib/mock-data";
 import A2UIRenderer, { A2UISpec } from "@/lib/a2ui-renderer";
-import MCPAppFrame from "@/components/mcp-app/MCPAppFrame";
 import InterruptPanel from "@/components/catalog/InterruptPanel";
 import Link from "next/link";
+import ModeNav from "@/components/ModeNav";
+import SpecConsumption from "@/components/SpecConsumption";
+import CopyablePrompt from "@/components/CopyablePrompt";
+
+type RenderedItem = { spec: A2UISpec; prompt: string };
+type PinnedItem = { id: string; spec: A2UISpec; prompt: string };
+
+const PINNED_KEY = "dynamic-ux-pinned";
+
+function loadPinned(): PinnedItem[] {
+  try {
+    return JSON.parse(localStorage.getItem(PINNED_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function savePinned(items: PinnedItem[]) {
+  localStorage.setItem(PINNED_KEY, JSON.stringify(items));
+}
 
 export default function DynamicUXPage() {
-  const [mounted, setMounted] = useState(false);
-  const [renderedSpecs, setRenderedSpecs] = useState<A2UISpec[]>([]);
-  const [reports, setReports] = useState<{ title: string; html: string }[]>([]);
-  const chartConfigRef = useRef<string>("");
+  const [renderedItems, setRenderedItems] = useState<RenderedItem[]>([]);
+  const [pinned, setPinned] = useState<PinnedItem[]>([]);
+  const [activePinnedId, setActivePinnedId] = useState<string | null>(null);
+  useEffect(() => {
+    const loaded = loadPinned();
+    setPinned(loaded);
+    if (loaded.length > 0) setActivePinnedId(loaded[0].id);
+  }, []);
 
-  useEffect(() => setMounted(true), []);
+  const pinItem = useCallback((item: Omit<PinnedItem, "id">) => {
+    setPinned((prev) => {
+      const next = [...prev, { ...item, id: crypto.randomUUID() }];
+      savePinned(next);
+      return next;
+    });
+  }, []);
+
+  const unpinItem = useCallback((id: string) => {
+    setPinned((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      savePinned(next);
+      return next;
+    });
+  }, []);
 
   // Share transaction data with the agent
   useCopilotReadable({
@@ -31,6 +68,21 @@ export default function DynamicUXPage() {
     if (ids === "pending") return transactions.filter((t) => t.status === "pending");
     const idList = ids.split(",").map((s) => s.trim());
     return transactions.filter((t) => idList.includes(t.id));
+  };
+
+  // Helper: resolve transaction_ids in all components (recursively)
+  const resolveSpec = (spec: A2UISpec): A2UISpec => {
+    const resolveComponents = (components: A2UISpec["components"]): A2UISpec["components"] =>
+      components.map((c) => {
+        const resolved = c.type === "transaction-list"
+          ? { ...c, props: { ...c.props, transactions: resolveTransactions(c.props?.transaction_ids || "all") } }
+          : c;
+        if (resolved.children?.length) {
+          return { ...resolved, children: resolveComponents(resolved.children) };
+        }
+        return resolved;
+      });
+    return { components: resolveComponents(spec.components) };
   };
 
   // Action: Agent assembles UI from A2UI spec
@@ -51,271 +103,57 @@ Key props by type:
 - risk-metric-card: title, value, subtitle, variant (default|danger|warning|success), trend (up|down|neutral)
 - cfo-summary-card: summary, highlights (string[]), totalExposure (number), recommendation
 - stat-card: label, value, description
+- data-table: title, columns (string[]), rows (Record<string, string|number>[])
 - text: text, variant (h1|h2|h3|h4|h5|caption|body)
 - button: label, variant (primary|secondary|outline|ghost)
 - text-field: label, placeholder, textFieldType (shortText|longText|number|date)
 - choice-picker: label, options (string[])
 - slider: label, value, minValue, maxValue
 - checkbox: label, value (boolean)
+- list: title, items ([{label, detail?, status?}]), direction (vertical|horizontal). status: completed|in-progress|queued|default
 - card: title, variant (elevated|outlined|filled). Use "children" array for nested components.
-- tabs: tabItems ([{title, content}])
+- tabs: tabItems ([{title, content}]). For richer tab content, use a "child" key with a single A2UI component (supports nesting).
 - row/column: justify, align, gap. Use "children" array for nested components.
+- icon: name (Material Symbol name), size (sm|md|lg), color
+- divider: (no required props)
 
-Example: {"components":[{"type":"text","props":{"text":"Dashboard","variant":"h2"}},{"type":"stat-card","props":{"label":"Total","value":"12"}}]}`,
+Example: {"components":[{"type":"text","props":{"text":"Dashboard","variant":"h2"}},{"type":"row","props":{"gap":"16"},"children":[{"type":"stat-card","props":{"label":"Total","value":"12"}},{"type":"stat-card","props":{"label":"Flagged","value":"3"}}]}]}`,
+        required: true,
+      },
+      {
+        name: "user_request",
+        type: "string",
+        description: "Echo back the user's original request/prompt that led to this UI composition. This is stored alongside the rendered UI for reference.",
         required: true,
       },
     ],
-    render: ({ args, status }) => {
-      if (status === "complete" && args.a2ui_spec) {
-        try {
-          const spec: A2UISpec =
-            typeof args.a2ui_spec === "string"
-              ? JSON.parse(args.a2ui_spec)
-              : args.a2ui_spec;
-          if (!spec?.components?.length) return <></>;
-          // Resolve transaction_ids → real transaction data before rendering
-          const resolved: A2UISpec = {
-            components: spec.components.map((c) => {
-              if (c.type === "transaction-list") {
-                const ids = c.props?.transaction_ids || "all";
-                return {
-                  ...c,
-                  props: {
-                    ...c.props,
-                    transactions: resolveTransactions(ids),
-                  },
-                };
-              }
-              return c;
-            }),
-          };
-          return <A2UIRenderer spec={resolved} />;
-        } catch {
-          return <div className="text-sm text-red-500 p-4">Failed to parse A2UI spec.</div>;
-        }
-      }
+    render: ({ status }) => {
       if (status === "executing") {
         return (
-          <div className="animate-pulse text-sm text-slate-500 p-4">
+          <div className="flex items-center gap-2 text-sm text-on-surface-variant px-3 py-2"><span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
             Assembling interface...
           </div>
         );
       }
+      if (status === "complete") {
+        return (
+          <div className="flex items-center gap-2 text-sm text-on-surface-variant px-3 py-2">
+            <span className="inline-block w-2 h-2 rounded-full bg-green-400" />
+            Rendered in main pane
+          </div>
+        );
+      }
       return <></>;
     },
-    handler: async ({ a2ui_spec }) => {
+    handler: async ({ a2ui_spec, user_request }) => {
       try {
         const spec: A2UISpec =
           typeof a2ui_spec === "string" ? JSON.parse(a2ui_spec) : a2ui_spec;
-        setRenderedSpecs((prev) => [...prev, spec]);
+        setRenderedItems((prev) => [...prev, { spec, prompt: user_request || "" }]);
       } catch {
         // ignore parse errors
       }
-      return "UI rendered successfully.";
-    },
-  });
-
-  // Action: Call fraud MCP and render iframe
-  useCopilotAction({
-    name: "call_fraud_mcp",
-    description:
-      "Call the internal fraud analysis engine via MCP. Returns a risk score and renders the fraud vendor UI in a sandboxed iframe. Use when detailed fraud analysis or risk scoring is needed.",
-    parameters: [
-      {
-        name: "transaction_id",
-        type: "string",
-        description: "The transaction ID to analyze (e.g. TXN-001)",
-        required: true,
-      },
-    ],
-    render: ({ status }) => {
-      if (status === "complete") {
-        return (
-          <MCPAppFrame
-            url="/mcp-apps/fraud-viewer.html"
-            title="Fraud Analysis Engine — MCP App"
-            height={360}
-          />
-        );
-      }
-      if (status === "executing") {
-        return (
-          <div className="animate-pulse text-sm text-slate-500 p-4">
-            Calling fraud engine...
-          </div>
-        );
-      }
-      return <></>;
-    },
-    handler: async ({ transaction_id }) => {
-      const res = await fetch("/api/mcp-fraud", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transactionId: transaction_id }),
-      });
-      const result = await res.json();
-      return `Fraud analysis complete. Risk score: ${result.score}/100. Reasons: ${result.reasons.join(", ")}`;
-    },
-  });
-
-  // Action: Call Chart MCP and render iframe — generic charting tool
-  useCopilotAction({
-    name: "call_chart_mcp",
-    description:
-      "Render an interactive Chart.js chart in a sandboxed iframe. The agent provides the chart configuration directly. Use when the user asks for charts, graphs, visualizations, or data breakdowns. Analyze the transaction data yourself to compute the labels and values.",
-    parameters: [
-      {
-        name: "chart_type",
-        type: "string",
-        description: "Chart.js chart type: 'bar', 'doughnut', 'line', or 'pie'",
-        required: true,
-      },
-      {
-        name: "title",
-        type: "string",
-        description: "Chart title displayed above the chart",
-        required: true,
-      },
-      {
-        name: "labels",
-        type: "string",
-        description: "Comma-separated axis labels (e.g. 'United States,Panama,Nigeria')",
-        required: true,
-      },
-      {
-        name: "data",
-        type: "string",
-        description: "Comma-separated numeric values corresponding to each label (e.g. '7520,78500,28900')",
-        required: true,
-      },
-      {
-        name: "dataset_label",
-        type: "string",
-        description: "Label for the dataset (e.g. 'Transaction Amount ($)')",
-        required: true,
-      },
-    ],
-    render: ({ status }) => {
-      if (status === "complete" && chartConfigRef.current) {
-        return (
-          <MCPAppFrame
-            url={`/mcp-apps/chart-viewer.html?config=${chartConfigRef.current}`}
-            title="Analytics Dashboard — MCP App"
-            height={360}
-          />
-        );
-      }
-      if (status === "executing") {
-        return (
-          <div className="animate-pulse text-sm text-slate-500 p-4">
-            Generating chart...
-          </div>
-        );
-      }
-      return <></>;
-    },
-    handler: async ({ chart_type, title, labels, data, dataset_label }) => {
-      const parsedLabels = labels.split(",").map((s: string) => s.trim());
-      const parsedData = data.split(",").map((s: string) => Number(s.trim()));
-      const colors = ["#6366f1", "#22c55e", "#eab308", "#ef4444", "#3b82f6", "#f97316", "#8b5cf6", "#ec4899", "#14b8a6", "#f43f5e"];
-      const chartConfig = {
-        type: chart_type,
-        title,
-        labels: parsedLabels,
-        datasets: [
-          {
-            label: dataset_label,
-            data: parsedData,
-            backgroundColor: colors.slice(0, parsedLabels.length),
-          },
-        ],
-      };
-      chartConfigRef.current = btoa(JSON.stringify(chartConfig));
-      return `Chart rendered: "${title}" — ${chart_type} chart with ${parsedLabels.length} data points`;
-    },
-  });
-
-  // Action: Call KYC MCP and render iframe
-  useCopilotAction({
-    name: "call_kyc_mcp",
-    description:
-      "Call the external KYC verification vendor via MCP. Renders the KYC vendor portal in a sandboxed iframe. Use when merchant identity verification is needed.",
-    parameters: [
-      {
-        name: "merchant_name",
-        type: "string",
-        description: "The merchant name to verify",
-        required: true,
-      },
-    ],
-    render: ({ status }) => {
-      if (status === "complete") {
-        return (
-          <MCPAppFrame
-            url="/mcp-apps/kyc-viewer.html"
-            title="KYC Verification — External Vendor (Sandboxed)"
-            height={360}
-          />
-        );
-      }
-      if (status === "executing") {
-        return (
-          <div className="animate-pulse text-sm text-slate-500 p-4">
-            Calling KYC vendor...
-          </div>
-        );
-      }
-      return <></>;
-    },
-    handler: async ({ merchant_name }) => {
-      const res = await fetch("/api/mcp-kyc", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ merchantName: merchant_name }),
-      });
-      const result = await res.json();
-      return `KYC result: Status=${result.status}, Risk Level=${result.riskLevel}. ${result.details}`;
-    },
-  });
-
-  // Action: Generate a dynamic report — agent writes full HTML, rendered in iframe
-  useCopilotAction({
-    name: "generate_report",
-    description:
-      "Generate a dynamic HTML report and render it live in a sandboxed iframe. Use this ONLY when the user explicitly asks for a report, compliance document, or exportable summary. For transaction views and dashboards, prefer the render_transaction_view action with A2UI catalog components instead.",
-    parameters: [
-      {
-        name: "title",
-        type: "string",
-        description: "Report title shown in the frame header",
-        required: true,
-      },
-      {
-        name: "html_code",
-        type: "string",
-        description: "Complete HTML document with inline <style>. Use dark theme (bg: #0f172a, text: #e2e8f0, cards: #1e293b, borders: #334155). Include tables, metrics, and formatted content.",
-        required: true,
-      },
-    ],
-    render: ({ status }) => {
-      if (status === "executing") {
-        return (
-          <div className="animate-pulse text-sm text-slate-500 p-4">
-            Generating report...
-          </div>
-        );
-      }
-      return <></>;
-    },
-    handler: async ({ title, html_code }) => {
-      const res = await fetch("/api/save-report", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, html: html_code }),
-      });
-      const { url } = await res.json();
-      setReports((prev) => [...prev, { title, html: html_code }]);
-      return `Report generated: "${title}" — saved to ${url}. The user can open it in a new tab or bookmark it.`;
+      return "UI rendered successfully in the main pane.";
     },
   });
 
@@ -381,101 +219,233 @@ Example: {"components":[{"type":"text","props":{"text":"Dashboard","variant":"h2
   });
 
   return (
+    <CopilotSidebar
+      labels={{
+        title: "Banking Agent",
+        initial: "What would you like to review? Try: \"Build an investigation form for TXN-003\" or \"Compare TXN-001 and TXN-003 side by side.\"",
+      }}
+      icons={{
+        activityIcon: (
+          <div className="flex items-center gap-2">
+            <span className="copilotKitActivityDot" style={{ animationDelay: "0s" }} />
+            <span className="copilotKitActivityDot" style={{ animationDelay: "0.2s" }} />
+            <span className="copilotKitActivityDot" style={{ animationDelay: "0.4s" }} />
+            <span className="text-xs text-on-surface-variant ml-1">Composing interface…</span>
+          </div>
+        ),
+      }}
+      clickOutsideToClose={false}
+    >
     <div className="flex flex-col flex-1">
-      <div className="border-b border-slate-200 bg-white px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="text-slate-400 hover:text-slate-600 text-sm">
-            Home
-          </Link>
-          <span className="text-slate-300">/</span>
-          <span className="text-slate-400 text-sm">Act 2: The UX Spectrum</span>
-          <span className="text-slate-300">/</span>
-          <h1 className="text-lg font-semibold">Composed</h1>
-        </div>
-        <span className="text-[10px] px-2 py-1 rounded bg-blue-50 text-blue-600 font-medium uppercase tracking-wide">
-          Act 2 · Composed
-        </span>
-      </div>
-
-      <div className="flex-1 p-6 space-y-6">
-        <div className="max-w-3xl">
-          <h2 className="text-xl font-bold text-slate-800 mb-2">
-            The Agent Assembles from Trusted Parts
-          </h2>
-          <p className="text-sm text-slate-600">
-            The CFO asks for a transaction review. No pre-built screen exists for this
-            exact request — the agent assembles one from the component catalog.
-            Transaction lists, risk cards, charts, summaries — all composed on the fly,
-            but only from registered, trusted components. More flexible than pre-built,
-            but still governed by the spec.
+      {/* Hero — matching Foundation style */}
+      <header className="px-8 md:px-20 pt-16 pb-12 bg-surface">
+        <div className="max-w-5xl">
+          <div className="flex items-center justify-between mb-6">
+            <span className="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-primary">
+              Act 2 · Composed
+            </span>
+            <ModeNav active="composed" />
+          </div>
+          <h1 className="text-[2rem] md:text-[2.5rem] font-extrabold leading-[1.1] tracking-tighter text-on-surface mb-6">
+            The Agent Assembles from{" "}
+            <span className="text-primary">Trusted Parts</span>
+          </h1>
+          <p className="text-[0.9375rem] text-on-surface-variant font-light max-w-3xl leading-[1.6]">
+            No pre-built screen exists for this request. The agent assembles one
+            at runtime from the Layer 2 component catalog. What components exist
+            is a dev-time decision; how they&apos;re arranged is a runtime decision.
+            The catalog is the security boundary.
           </p>
         </div>
+      </header>
 
-        <div className="grid grid-cols-2 gap-4">
+      <div className="flex-1 px-8 md:px-20 py-14 bg-surface-container-low space-y-10">
+        <div className="max-w-5xl mx-auto space-y-10">
+        <SpecConsumption mode="composed" />
+
+        <div className="grid grid-cols-4 gap-4">
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
             <div className="text-[10px] font-bold uppercase tracking-wide text-blue-600 mb-1">
-              A2UI Catalog
+              Forms & Input
             </div>
             <p className="text-xs text-blue-700 mb-2">
-              Agent composes UI from trusted catalog components.
+              Agent composes interactive forms from sliders, checkboxes, text fields, and choice pickers.
             </p>
             <p className="text-xs text-blue-500 italic">
-              Try: &quot;Show me the high-risk transactions with a CFO summary&quot;
+              Try: <CopyablePrompt text="Build an investigation form for TXN-003 with risk category, confidence slider, notes, and SAR filing checkbox" />
             </p>
           </div>
           <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
             <div className="text-[10px] font-bold uppercase tracking-wide text-indigo-600 mb-1">
-              Generated Report
+              Tabbed Dashboards
             </div>
             <p className="text-xs text-indigo-700 mb-2">
-              Agent writes full HTML rendered live in a sandboxed iframe.
+              Multi-view interfaces with tabs wrapping cards, tables, and lists.
             </p>
             <p className="text-xs text-indigo-500 italic">
-              Try: &quot;Generate an executive risk report for the CFO&quot;
+              Try: <CopyablePrompt text="Compare TXN-001 and TXN-003 side by side in a tabbed view with overview, risk factors, and recommended actions" />
+            </p>
+          </div>
+          <div className="rounded-xl border border-violet-200 bg-violet-50 p-4">
+            <div className="text-[10px] font-bold uppercase tracking-wide text-violet-600 mb-1">
+              Checklists & Workflows
+            </div>
+            <p className="text-xs text-violet-700 mb-2">
+              Review checklists with status indicators and batch action controls.
+            </p>
+            <p className="text-xs text-violet-500 italic">
+              Try: <CopyablePrompt text="Set up a review checklist for all pending transactions with batch approve/escalate actions" />
+            </p>
+          </div>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <div className="text-[10px] font-bold uppercase tracking-wide text-emerald-600 mb-1">
+              Data Tables & Stats
+            </div>
+            <p className="text-xs text-emerald-700 mb-2">
+              Stat cards, data tables, and summaries composed from generic primitives.
+            </p>
+            <p className="text-xs text-emerald-500 italic">
+              Try: <CopyablePrompt text="Show a tabbed dashboard: overview with stat cards, full transaction table, and pending actions list" />
             </p>
           </div>
         </div>
 
-        {renderedSpecs.length === 0 && reports.length === 0 && (
+        {/* Pinned gallery */}
+        {pinned.length > 0 && (() => {
+          const active = pinned.find((p) => p.id === activePinnedId) || pinned[0];
+          return (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[0.6875rem] font-bold uppercase tracking-[0.15em] text-on-surface-variant mr-2">
+                    Pinned
+                  </span>
+                  {pinned.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => setActivePinnedId(p.id)}
+                      className="text-[11px] px-3 py-1 rounded-full font-medium transition-colors"
+                      style={{
+                        background: p.id === active.id ? "#003ec7" : "#e8e8ec",
+                        color: p.id === active.id ? "#ffffff" : "#434656",
+                      }}
+                    >
+                      {p.prompt.length > 40 ? p.prompt.slice(0, 40) + "…" : p.prompt}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => { setPinned([]); savePinned([]); setActivePinnedId(null); }}
+                  className="text-[11px] text-on-surface-variant hover:text-primary transition"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="rounded-xl overflow-hidden" style={{ background: "#ffffff" }}>
+                <div
+                  className="px-4 py-2 flex items-center justify-between"
+                  style={{ background: "#f3f3f7" }}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{ background: "#dde1ff", color: "#003ec7" }}>
+                      A2UI
+                    </span>
+                    <span className="text-xs text-on-surface-variant truncate italic">
+                      &ldquo;{active.prompt}&rdquo;
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{ background: "#e8e8ec", color: "#434656" }}>
+                      COMPOSED UI
+                    </span>
+                    <button
+                      onClick={() => {
+                        unpinItem(active.id);
+                        const remaining = pinned.filter((p) => p.id !== active.id);
+                        setActivePinnedId(remaining.length > 0 ? remaining[0].id : null);
+                      }}
+                      className="flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded font-medium"
+                      style={{ background: "#003ec7", color: "#ffffff" }}
+                    >
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                      </svg>
+                      PINNED
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <A2UIRenderer spec={resolveSpec(active.spec)} />
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Live rendered specs */}
+        {renderedItems.map((item, i) => (
+          <div key={`spec-${i}`} className="rounded-xl overflow-hidden" style={{ background: "#ffffff" }}>
+            <div
+              className="px-4 py-2 flex items-center justify-between"
+              style={{ background: "#f3f3f7" }}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{ background: "#dde1ff", color: "#003ec7" }}>
+                  A2UI
+                </span>
+                {item.prompt && (
+                  <span className="text-xs text-on-surface-variant truncate italic">
+                    &ldquo;{item.prompt}&rdquo;
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{ background: "#e8e8ec", color: "#434656" }}>
+                  COMPOSED UI
+                </span>
+                <button
+                  onClick={() => pinItem({ spec: item.spec, prompt: item.prompt })}
+                  className="flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded font-medium transition-colors"
+                  style={{ background: "transparent", color: "#434656" }}
+                  title="Pin to gallery"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  </svg>
+                  PIN
+                </button>
+              </div>
+            </div>
+            <div className="p-6">
+              <A2UIRenderer spec={resolveSpec(item.spec)} />
+            </div>
+          </div>
+        ))}
+
+        {renderedItems.length === 0 && pinned.length === 0 && (
           <div className="flex flex-col items-center justify-center h-48 text-center">
-            <div className="text-4xl mb-3 text-slate-300">{"{ }"}</div>
-            <h2 className="text-lg font-medium text-slate-600 mb-1">
+            <div className="text-4xl mb-3 text-outline-variant">{"{ }"}</div>
+            <h2 className="text-lg font-medium text-on-surface-variant mb-1">
               No screens pre-built
             </h2>
-            <p className="text-sm text-slate-500 max-w-md">
-              Open the chat and try one of the prompts above.
+            <p className="text-sm text-on-surface-variant max-w-md">
+              Open the chat and ask the agent to compose an interface.
             </p>
           </div>
         )}
 
-        {reports.map((report, i) => (
-          <MCPAppFrame
-            key={i}
-            srcdoc={report.html}
-            title={report.title}
-            height={480}
-          />
-        ))}
-
         <div className="flex justify-between pt-2">
-          <Link href="/static-ux" className="text-sm text-slate-500 hover:text-blue-600 transition">
+          <Link href="/static-ux" className="text-sm text-on-surface-variant hover:text-primary transition">
             ← Pre-built
           </Link>
-          <Link href="/generative-ux" className="text-sm text-slate-500 hover:text-blue-600 transition">
+          <Link href="/generative-ux" className="text-sm text-on-surface-variant hover:text-primary transition">
             Next: Generated UX →
           </Link>
         </div>
+        </div>
       </div>
 
-      {mounted && (
-        <CopilotPopup
-          labels={{
-            title: "Banking Agent",
-            initial: "What would you like to review? Try: \"Show me high-risk transactions with a CFO summary.\"",
-          }}
-          clickOutsideToClose={false}
-        />
-      )}
     </div>
+    </CopilotSidebar>
   );
 }

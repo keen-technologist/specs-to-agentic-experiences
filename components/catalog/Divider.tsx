@@ -6,7 +6,7 @@ interface DividerProps {
 
 export default function Divider({ axis = "horizontal" }: DividerProps) {
   if (axis === "vertical") {
-    return <div className="w-px self-stretch bg-slate-200/60" />;
+    return <div className="w-px self-stretch bg-outline-variant/40" />;
   }
-  return <hr className="border-0 h-px bg-slate-200/60 w-full" />;
+  return <div className="h-px bg-outline-variant/40 w-full" />;
 }

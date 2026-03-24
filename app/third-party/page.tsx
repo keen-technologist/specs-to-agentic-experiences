@@ -52,27 +52,27 @@ export default function ThirdPartyPage() {
 
   return (
     <div className="flex flex-col flex-1">
-      <div className="border-b border-slate-200 bg-white px-6 py-3 flex items-center justify-between">
+      <div className="bg-surface-container-lowest px-6 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/" className="text-slate-400 hover:text-slate-600 text-sm">
+          <Link href="/" className="text-on-surface-variant hover:text-on-surface text-sm">
             Home
           </Link>
-          <span className="text-slate-300">/</span>
-          <span className="text-slate-400 text-sm">Act 3: Interop</span>
-          <span className="text-slate-300">/</span>
+          <span className="text-outline-variant">/</span>
+          <span className="text-on-surface-variant text-sm">Act 3: Interop</span>
+          <span className="text-outline-variant">/</span>
           <h1 className="text-lg font-semibold">Outbound</h1>
         </div>
-        <span className="text-[10px] px-2 py-1 rounded bg-emerald-50 text-emerald-600 font-medium uppercase tracking-wide">
+        <span className="text-[10px] px-2 py-1 rounded bg-primary-container text-on-primary-container font-medium uppercase tracking-wide">
           Act 3 · Outbound
         </span>
       </div>
 
       <div className="flex-1 p-6">
         <div className="max-w-3xl mb-6">
-          <h2 className="text-xl font-bold text-slate-800 mb-2">
+          <h2 className="text-xl font-bold text-on-surface mb-2">
             Exposing Capabilities to Partners
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-on-surface-variant">
             Now flip the direction. The bank&apos;s internal capabilities — the same
             catalog, the same A2UI specs — are exposed to partner agents via A2A. A
             partner app discovers the bank&apos;s agent card, requests a capability,
@@ -85,44 +85,44 @@ export default function ThirdPartyPage() {
           {/* Bank side */}
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-3 h-3 rounded-full bg-blue-500" />
-              <h2 className="font-semibold text-slate-800">Bank Agent (Internal)</h2>
+              <div className="w-3 h-3 rounded-full bg-primary" />
+              <h2 className="font-semibold text-on-surface">Bank Agent (Internal)</h2>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-              <h3 className="text-sm font-medium text-slate-700">Agent Card</h3>
+            <div className="rounded-xl bg-surface-container-lowest p-4 space-y-3">
+              <h3 className="text-sm font-medium text-on-surface-variant">Agent Card</h3>
               {agentCard ? (
-                <pre className="text-xs bg-slate-50 rounded-lg p-3 overflow-auto text-slate-700">
+                <pre className="text-xs bg-surface-container-low rounded-lg p-3 overflow-auto text-on-surface-variant">
                   {JSON.stringify(agentCard, null, 2)}
                 </pre>
               ) : (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-on-surface-variant">
                   Not discovered yet. Click below to fetch the agent card.
                 </p>
               )}
               <button
                 onClick={discoverAgent}
                 disabled={loading === "discover"}
-                className="w-full px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50 transition"
+                className="w-full px-3 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-dim disabled:opacity-50 transition"
               >
                 {loading === "discover" ? "Discovering..." : "1. Discover Agent Card"}
               </button>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-              <h3 className="text-sm font-medium text-slate-700">A2A Capabilities</h3>
+            <div className="rounded-xl bg-surface-container-lowest p-4 space-y-3">
+              <h3 className="text-sm font-medium text-on-surface-variant">A2A Capabilities</h3>
               <div className="flex gap-2">
                 <button
                   onClick={requestTransactionReview}
                   disabled={!agentCard || loading === "a2a"}
-                  className="flex-1 px-3 py-2 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition"
+                  className="flex-1 px-3 py-2 bg-primary text-white text-sm rounded-lg hover:bg-primary-dim disabled:opacity-50 transition"
                 >
                   {loading === "a2a" ? "Requesting..." : "2. Request Transaction Review"}
                 </button>
                 <button
                   onClick={directMCPCall}
                   disabled={!agentCard || loading === "mcp"}
-                  className="flex-1 px-3 py-2 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 disabled:opacity-50 transition"
+                  className="flex-1 px-3 py-2 bg-tertiary text-white text-sm rounded-lg hover:bg-tertiary/90 disabled:opacity-50 transition"
                 >
                   {loading === "mcp" ? "Calling..." : "3. Direct MCP: Fraud Score"}
                 </button>
@@ -133,20 +133,20 @@ export default function ThirdPartyPage() {
           {/* Partner side */}
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-3 h-3 rounded-full bg-emerald-500" />
-              <h2 className="font-semibold text-slate-800">Partner App (External)</h2>
+              <div className="w-3 h-3 rounded-full bg-primary" />
+              <h2 className="font-semibold text-on-surface">Partner App (External)</h2>
             </div>
 
             <div
-              className="rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50/30 p-4 min-h-[200px]"
+              className="rounded-xl border-2 border-dashed border-outline-variant/15 bg-surface-container-low p-4 min-h-[200px]"
               style={{ fontFamily: "var(--font-geist-sans)" }}
             >
               {!partnerSpec && !fraudResult && (
                 <div className="flex flex-col items-center justify-center h-48 text-center">
-                  <p className="text-sm text-emerald-600">
+                  <p className="text-sm text-primary">
                     Partner app waiting for data...
                   </p>
-                  <p className="text-xs text-emerald-500 mt-1">
+                  <p className="text-xs text-on-surface-variant mt-1">
                     Same A2UI spec, different visual theme
                   </p>
                 </div>
@@ -154,10 +154,10 @@ export default function ThirdPartyPage() {
 
               {partnerSpec && (
                 <div className="space-y-4">
-                  <div className="text-xs font-medium text-emerald-700 uppercase tracking-wide">
+                  <div className="text-xs font-medium text-on-surface-variant uppercase tracking-wide">
                     Received A2UI Spec — Partner Rendering
                   </div>
-                  <div className="[&_*]:!border-emerald-200">
+                  <div className="[&_*]:!border-outline-variant/15">
                     <A2UIRenderer spec={partnerSpec} />
                   </div>
                 </div>
@@ -165,7 +165,7 @@ export default function ThirdPartyPage() {
 
               {fraudResult && (
                 <div className="space-y-4">
-                  <div className="text-xs font-medium text-purple-700 uppercase tracking-wide">
+                  <div className="text-xs font-medium text-on-surface-variant uppercase tracking-wide">
                     Direct MCP Result — Partner Rendering
                   </div>
                   <MCPAppFrame
@@ -173,7 +173,7 @@ export default function ThirdPartyPage() {
                     title="Partner Fraud View (via MCP)"
                     height={300}
                   />
-                  <pre className="text-xs bg-white rounded-lg p-3 overflow-auto text-slate-700 border border-emerald-200">
+                  <pre className="text-xs bg-surface-container-lowest rounded-lg p-3 overflow-auto text-on-surface-variant border border-outline-variant/15">
                     {JSON.stringify(fraudResult, null, 2)}
                   </pre>
                 </div>
@@ -183,10 +183,10 @@ export default function ThirdPartyPage() {
         </div>
 
         <div className="flex justify-between pt-2 px-6 pb-6">
-          <Link href="/mcp-apps" className="text-sm text-slate-500 hover:text-blue-600 transition">
+          <Link href="/mcp-apps" className="text-sm text-on-surface-variant hover:text-primary transition">
             ← Inbound
           </Link>
-          <Link href="/" className="text-sm text-slate-500 hover:text-blue-600 transition">
+          <Link href="/" className="text-sm text-on-surface-variant hover:text-primary transition">
             Back to Overview →
           </Link>
         </div>
