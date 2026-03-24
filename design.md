@@ -1,96 +1,99 @@
-# Design System Specification: The Engineering Editorial
+# Design System Strategy: Editorial Engineering
 
 ## 1. Overview & Creative North Star
-### Creative North Star: "The Technical Curator"
-This design system rejects the "boxed-in" aesthetic of traditional dashboards in favor of a high-end, editorial approach to technical data. We are moving beyond a "Developer-First" tool into a "Developer-Elite" experience.
+**Creative North Star: The Living Manuscript**
 
-The system operates on the principle of **Organic Modularity**. While the underlying engine is a strict, mathematical grid, the visual layer is airy, sophisticated, and intentional. We achieve this by breaking the "template" look through:
-*   **Intentional Asymmetry:** Using varying column widths to guide the eye.
-*   **Tonal Architecture:** Defining structure through color shifts rather than physical lines.
-*   **Typographic Authority:** Leveraging dramatic scale contrasts to create an information hierarchy that feels like a premium technical journal.
+This design system is engineered to feel less like a "web application" and more like a high-end technical journal. It is a digital presentation of rigorous thought, where the UI steps back to allow the narrative of "Specs to Agentic Experiences" to take center stage.
+
+The aesthetic identity is rooted in **Dramatic Minimalism**. We break the generic SaaS template by employing intentional asymmetry, vast oceans of whitespace (negative space), and a typography scale that demands attention. The experience is structured as a "three-act story," necessitating a layout that flows vertically with rhythmic precision, transitioning between deep technical specifications and airy, visionary outcomes.
 
 ---
 
-## 2. Color & Surface Philosophy
-The palette is rooted in a professional, neutral foundation with a high-energy `primary` blue to denote action and intelligence.
+## 2. Colors
+Our palette is a sophisticated interplay of slate and cool grays, punctuated by a singular, electric Indigo.
+
+### Palette Application
+- **Base Foundation:** `surface` (#FAF8FF) acts as our paper. It is intentionally off-white to reduce eye strain and provide a premium, "gallery" feel.
+- **The Accent:** `primary` (#494BD6) is reserved exclusively for interactive triggers and high-priority status badges (e.g., "Act" markers).
+- **Text & Content:** `on-surface` (#113069) provides high-contrast legibility for body text, while `on-surface-variant` (#445D99) handles meta-data and secondary captions.
 
 ### The "No-Line" Rule
-To achieve a signature, premium feel, **1px solid borders for sectioning are strictly prohibited.** Structural boundaries must be defined solely through:
-1.  **Background Shifts:** Placing a `surface-container-low` section against a `surface` background.
-2.  **Tonal Transitions:** Using subtle shifts between `surface-bright` and `surface-dim`.
+To maintain the editorial feel, **standard 1px borders are strictly prohibited for sectioning.** Boundaries must be defined through tonal shifts. For example, a "Technical Spec" block should sit in a `surface-container-low` (#F2F3FF) box against a `surface` background. Use space, not lines, to create edge.
 
 ### Surface Hierarchy & Nesting
-Treat the UI as a series of physical layers—like stacked sheets of fine technical paper.
-*   **Base:** `surface` (#f9f9fd)
-*   **Layout Sections:** `surface-container-low` (#f3f3f7)
-*   **Primary Cards:** `surface-container-lowest` (#ffffff) to create "pop" without shadows.
-*   **Embedded Utilities:** `surface-container-high` (#e8e8ec) for sidebars or property panels.
+Treat the UI as a physical stack of paper:
+- **Level 0 (Foundation):** `surface` (#FAF8FF)
+- **Level 1 (Section Blocks):** `surface-container-low` (#F2F3FF)
+- **Level 2 (Active Cards):** `surface-container` (#EAEDFF)
+- **Level 3 (Floating Overlays):** `surface-container-highest` (#D9E2FF)
 
-### The "Glass & Gradient" Rule
-Standard flat colors feel static. To inject "soul" into the technical framework:
-*   **Signature CTAs:** Use a subtle linear gradient from `primary` (#003ec7) to `primary_container` (#0052ff) at a 135-degree angle.
-*   **Floating Elements:** Overlays and dropdowns must use `surface-container-lowest` at 80% opacity with a `24px` backdrop-blur to create a "frosted glass" effect, allowing underlying data to bleed through softly.
+### Signature Textures
+Apply a subtle gradient from `primary` (#494BD6) to `primary-dim` (#3C3DCA) for large call-to-action buttons. This adds a "weighted" feel that flat color lacks, suggesting professional depth.
 
 ---
 
-## 3. Typography: The Narrative Scale
-We use **Inter** as our primary sans-serif for its neutral, high-legibility character. The hierarchy is designed to provide "The Technical Curator" with a clear editorial voice.
+## 3. Typography
+The system relies on "Inter" to provide a neutral, clean-room environment for technical data. The "Editorial" feel is achieved through **Dramatic Scale Contrast.**
 
-*   **Display (lg/md/sm):** Used for high-level dashboard stats or hero headers. These should be set with tight letter-spacing (-0.02em) to feel authoritative.
-*   **Headline & Title:** Use `headline-lg` (2rem) for major module titles. Ensure there is significant `16` (3.5rem) spacing above headlines to let the content breathe.
-*   **Body:** `body-md` (0.875rem) is our workhorse. Use `on_surface_variant` (#434656) for secondary body text to reduce visual noise.
-*   **Label:** `label-sm` (0.6875rem) should always be Uppercase with +0.05em tracking when used for metadata or category tags.
-
-*Director's Note: Always pair a `display-lg` metric with a `label-md` descriptor. The extreme contrast in scale is what creates the "Editorial" feel.*
+- **Display-LG (3.5rem):** Used for Act titles and major headers. These should feel massive and authoritative.
+- **Headline-MD (1.75rem):** Used for sub-narratives. High contrast against the massive display type.
+- **Body-MD (0.875rem):** The workhorse. Generous line-height (1.6) is required to maintain the "journal" aesthetic.
+- **Label-SM (0.6875rem):** All-caps with increased letter-spacing for "Act" badges and "Foundation" labels.
 
 ---
 
 ## 4. Elevation & Depth
-We eschew "Material" style heavy shadows for **Tonal Layering**.
+In this system, depth is a function of light and tone, not shadow.
 
 ### The Layering Principle
-Depth is achieved by stacking. Place a `surface-container-lowest` component (the "Paper") on top of a `surface-container` background (the "Desk"). This creates a natural lift that feels systematic and clean.
+Avoid "drop shadows" on standard cards. Instead, use the **Tonal Layering** method. A card using `surface-container-lowest` (#FFFFFF) placed on a `surface-container-low` (#F2F3FF) background creates a crisp, natural lift.
+
+### Glassmorphism & Depth
+For floating technical panels or navigation bars, use **Glassmorphism**:
+- Background: `surface` at 80% opacity.
+- Backdrop-blur: `12px`.
+- This creates an "acetate" effect, allowing the content below to bleed through, ensuring the UI feels like a single cohesive document rather than disconnected layers.
 
 ### Ambient Shadows
-If a floating state is required (e.g., a dragged component):
-*   **Shadow:** `0px 12px 32px rgba(26, 28, 31, 0.06)`.
-*   The color is a tinted version of `on_surface` (#1a1c1f) at a very low opacity to mimic natural light.
-
-### The "Ghost Border" Fallback
-Where accessibility requires a container boundary:
-*   **Rule:** Use `outline_variant` (#c3c5d9) at **15% opacity**. It should be felt, not seen. 100% opaque borders are forbidden as they "trap" the data.
+If a "floating" effect is mandatory (e.g., a modal), use a **Tinted Ambient Shadow**:
+- Blur: `24px` to `48px`.
+- Opacity: `6%`.
+- Color: Use `on-surface` (#113069) rather than pure black to keep the shadow feeling integrated with the slate palette.
 
 ---
 
 ## 5. Components
 
-### Buttons & Actions
-*   **Primary:** Gradient fill (`primary` to `primary_container`). Radius: `md` (0.375rem). Text: `on_primary` (#ffffff).
-*   **Secondary:** Ghost style. No background. Use `primary` (#003ec7) for text. On hover, apply a `primary_fixed` (#dde1ff) background at 30% opacity.
-*   **Tertiary:** `surface-container-high` background with `on_surface` text.
+### Act Badges & Chips
+- **Style:** Small, rectangular, with `roundedness-sm` (0.125rem).
+- **Colors:** Use `primary-container` (#E1E0FF) with `on-primary-container` (#3B3CC9) text for high visibility.
+- **Layout:** Always placed above the headline to establish hierarchy.
 
-### Cards & Modular Containers
-*   **Forbid Dividers:** Do not use lines to separate header from body. Use a `2.5` (0.5rem) spacing jump or a subtle background shift to `surface_container_low`.
-*   **Corner Radius:** Use `lg` (0.5rem) for outer containers and `md` (0.375rem) for nested elements to create "nested curvature" harmony.
+### Primary Buttons
+- **Shape:** `roundedness-md` (0.375rem).
+- **Style:** Solid `primary` color. No border. Subtle vertical gradient to `primary-dim`.
+- **States:** On hover, shift to `primary-fixed-variant` (#4647D3).
 
-### Input Fields
-*   **Default:** `surface_container_lowest` background with a `Ghost Border` (outline-variant at 20%).
-*   **Focus:** Border opacity increases to 100% using the `primary` color. Add a `4px` outer glow using `primary_fixed` at 50% opacity.
+### Editorial Cards
+- **Construction:** Use `surface-container-lowest` (#FFFFFF) with no border.
+- **Spacing:** Use `spacing-8` (2.75rem) internal padding to ensure content "breathes."
+- **Separation:** Forbid the use of divider lines. Separate card items using `spacing-4` (1.4rem) of vertical white space.
 
-### Lists & Data Tables
-*   **Separation:** Use vertical white space `spacing-3` (0.6rem) instead of lines.
-*   **Striping:** Use `surface_container_low` for even rows to maintain the "No-Line" rule.
+### Technical Inputs
+- **Style:** Underline-only or ghost-border (`outline-variant` at 20% opacity).
+- **Focus:** When active, the border-bottom transitions to `primary` (#494BD6) at 2px thickness.
 
 ---
 
 ## 6. Do's and Don'ts
 
 ### Do
-*   **DO** use whitespace as a functional tool. If a module feels crowded, increase the padding to `8` (1.75rem) rather than adding a border.
-*   **DO** use the `tertiary` (#952200) palette for high-attention technical warnings—it's more sophisticated than a standard red.
-*   **DO** align all elements to the 0.2rem/0.4rem incremental scale to ensure mathematical harmony.
+- **Do** use `spacing-20` (7rem) between major "Acts" to create a sense of progression and importance.
+- **Do** align technical metadata (labels) to a secondary vertical axis to create asymmetrical interest.
+- **Do** use `on-surface-variant` for captions to ensure the primary narrative (in `on-surface`) stands out.
 
 ### Don't
-*   **DON'T** use pure black (#000000) for text. Use `on_surface` (#1a1c1f) to maintain a premium, "ink-on-paper" look.
-*   **DON'T** use the `full` (9999px) pill shape for buttons unless they are "Floating Action Buttons." Use the `md` or `lg` scale for standard modular components.
-*   **DON'T** stack more than three layers of surface containers. If you need a fourth level of hierarchy, use a "Ghost Border" or a typographic change instead.
+- **Don't** use 100% black (#000000). Use the `on-surface` palette for all "dark" elements to maintain the slate-blue sophisticated tone.
+- **Don't** crowd the screen. If a section feels "full," increase the `surface` area. This system succeeds on the luxury of space.
+- **Don't** use standard "drop shadow" presets. Every elevation must be a tonal shift first, and a tinted ambient blur second.
+- **Don't** use rounded corners larger than `roundedness-lg` (0.5rem). High-end editorial design favors sharper, more architectural edges over "bubbly" mobile-first shapes.

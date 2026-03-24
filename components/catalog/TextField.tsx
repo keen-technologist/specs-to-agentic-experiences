@@ -29,15 +29,15 @@ export default function TextField({
   const isLong = textFieldType === "longText";
 
   const baseClasses =
-    "w-full bg-white border rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition outline-none";
+    "w-full bg-surface-container-lowest border rounded-lg px-4 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant transition outline-none";
   const stateClasses = error
-    ? "border-red-300 focus:border-red-500 focus:ring-1 focus:ring-red-200"
-    : "border-slate-200/60 focus:border-[#0052FF] focus:ring-1 focus:ring-[#0052FF]/20";
+    ? "border-error focus:border-error focus:ring-1 focus:ring-primary/30"
+    : "border-outline-variant/60 focus:border-primary focus:ring-1 focus:ring-primary/30";
 
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label className="block text-[0.6875rem] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
           {label}
         </label>
       )}
@@ -58,7 +58,7 @@ export default function TextField({
           disabled={disabled}
         />
       )}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-error">{error}</p>}
     </div>
   );
 }

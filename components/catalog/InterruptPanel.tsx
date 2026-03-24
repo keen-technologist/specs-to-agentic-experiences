@@ -21,7 +21,7 @@ export default function InterruptPanel({
   onReject,
 }: InterruptPanelProps) {
   return (
-    <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-5 space-y-4">
+    <div className="rounded-lg bg-amber-50 p-5 space-y-4">
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-lg bg-amber-200 flex items-center justify-center text-amber-700 text-sm font-bold">
           !
@@ -34,17 +34,17 @@ export default function InterruptPanel({
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border border-amber-200 divide-y divide-amber-100">
+      <div className="bg-surface-container-lowest rounded-lg divide-y divide-amber-100">
         {steps.map((step, i) => (
           <div key={i} className="px-4 py-3 flex items-start gap-3">
             <span className="text-xs font-mono bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded mt-0.5">
               {i + 1}
             </span>
             <div>
-              <div className="text-sm font-medium text-slate-800">
+              <div className="text-sm font-medium text-on-surface">
                 {step.action}
               </div>
-              <div className="text-xs text-slate-500">{step.detail}</div>
+              <div className="text-xs text-on-surface-variant">{step.detail}</div>
             </div>
           </div>
         ))}
@@ -53,13 +53,13 @@ export default function InterruptPanel({
       <div className="flex gap-3">
         <button
           onClick={onApprove}
-          className="flex-1 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition"
+          className="flex-1 px-4 py-2 bg-primary text-on-primary text-sm font-medium rounded-lg hover:opacity-90 transition"
         >
           Approve & Execute
         </button>
         <button
           onClick={onReject}
-          className="flex-1 px-4 py-2 bg-white text-red-600 text-sm font-medium rounded-lg border border-red-200 hover:bg-red-50 transition"
+          className="flex-1 px-4 py-2 bg-surface-container-lowest text-error text-sm font-medium rounded-lg hover:bg-error-container transition"
         >
           Reject
         </button>

@@ -21,10 +21,10 @@ export default function Slider({
     <div className="space-y-2">
       {label && (
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          <span className="text-[0.6875rem] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
             {label}
           </span>
-          <span className="text-sm font-semibold text-slate-800">
+          <span className="text-sm font-semibold text-on-surface">
             {current}
           </span>
         </div>
@@ -35,7 +35,7 @@ export default function Slider({
         max={maxValue}
         value={current}
         onChange={(e) => setCurrent(Number(e.target.value))}
-        className="w-full h-1.5 bg-slate-200 rounded-full appearance-none cursor-pointer accent-[#0052FF]"
+        className="w-full h-1.5 bg-surface-container-high rounded-full appearance-none cursor-pointer accent-primary"
       />
     </div>
   );

@@ -15,16 +15,16 @@ export default function CheckBox({ label, value = false }: CheckBoxProps) {
       <div
         className={`w-5 h-5 rounded flex items-center justify-center transition ${
           checked
-            ? "bg-[#0052FF] border-[#0052FF]"
-            : "bg-white border border-slate-300 group-hover:border-slate-400"
+            ? "bg-primary border-primary"
+            : "bg-surface-container-lowest border border-outline-variant group-hover:border-on-surface-variant"
         }`}
         onClick={() => setChecked(!checked)}
       >
         {checked && (
-          <span className="text-white text-xs font-bold">{"\u2713"}</span>
+          <span className="text-on-primary text-xs font-bold">{"\u2713"}</span>
         )}
       </div>
-      <span className="text-sm text-slate-700">{label}</span>
+      <span className="text-sm text-on-surface">{label}</span>
     </label>
   );
 }

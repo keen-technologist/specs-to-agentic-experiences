@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, ReactNode } from "react";
+import { useState, ReactNode, isValidElement } from "react";
 
 interface TabItem {
   title: string;
-  content?: string;
+  content?: string | ReactNode;
   child?: ReactNode;
+  children?: ReactNode;
 }
 
 interface TabsProps {
@@ -17,17 +18,21 @@ export default function Tabs({ tabItems = [] }: TabsProps) {
 
   if (!tabItems.length) return null;
 
+  const activeTab = tabItems[activeIndex];
+  // Support multiple patterns: child, children, or content (string or ReactNode)
+  const tabContent = activeTab?.child || activeTab?.children || activeTab?.content;
+
   return (
     <div>
-      <div className="flex border-b border-slate-200/60">
+      <div className="flex bg-surface-container-low/60 rounded-lg">
         {tabItems.map((tab, i) => (
           <button
             key={i}
             onClick={() => setActiveIndex(i)}
             className={`px-4 py-2.5 text-sm font-medium transition ${
               i === activeIndex
-                ? "text-[#0052FF] border-b-2 border-[#0052FF]"
-                : "text-slate-500 hover:text-slate-700"
+                ? "text-primary border-b-2 border-primary"
+                : "text-on-surface-variant hover:text-on-surface"
             }`}
           >
             {tab.title}
@@ -35,9 +40,11 @@ export default function Tabs({ tabItems = [] }: TabsProps) {
         ))}
       </div>
       <div className="pt-4">
-        {tabItems[activeIndex]?.child || (
-          <p className="text-sm text-slate-600">
-            {tabItems[activeIndex]?.content || ""}
+        {isValidElement(tabContent) ? (
+          tabContent
+        ) : (
+          <p className="text-sm text-on-surface-variant">
+            {typeof tabContent === "string" ? tabContent : ""}
           </p>
         )}
       </div>

@@ -23,9 +23,8 @@ Layout and container components support a "children" array for nesting other com
 
 RULES:
 1. Never execute write actions (email, audit log, task creation) without first calling send_email_and_log and waiting for user approval.
-2. ALWAYS call render_transaction_view with a valid A2UI spec to show any visual content. Never respond with text tables or markdown descriptions of UI.
-3. When risk score is needed, always call call_fraud_mcp and include the result in your A2UI spec.
-4. In Act 3 (copilot mode), read the provided screen context before suggesting any action.`;
+2. ALWAYS use the available rendering tools to show visual content. Never respond with text tables or markdown descriptions of UI. Only call tools that are available to you — do not assume tools exist.
+3. In Act 3 (copilot mode), read the provided screen context before suggesting any action.`;
 
 const mcpAppsRenderers = [
   {

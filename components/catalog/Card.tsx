@@ -9,9 +9,9 @@ interface CardProps {
 }
 
 const variantStyles: Record<string, string> = {
-  elevated: "bg-white shadow-sm",
-  outlined: "bg-white border border-slate-200/60",
-  filled: "bg-slate-50/60",
+  elevated: "bg-surface-container-lowest shadow-sm",
+  outlined: "bg-surface-container-lowest",
+  filled: "bg-surface-container-low/60",
 };
 
 export default function Card({
@@ -20,9 +20,9 @@ export default function Card({
   variant = "elevated",
 }: CardProps) {
   return (
-    <div className={`rounded-xl p-5 ${variantStyles[variant] || variantStyles.elevated}`}>
+    <div className={`rounded-lg p-5 ${variantStyles[variant] || variantStyles.elevated}`}>
       {title && (
-        <h3 className="font-semibold text-slate-800 mb-3">{title}</h3>
+        <h3 className="font-semibold text-on-surface mb-3">{title}</h3>
       )}
       {children}
     </div>

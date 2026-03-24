@@ -15,7 +15,7 @@ const fitMap: Record<string, string> = {
 };
 
 const shapeMap: Record<string, string> = {
-  rounded: "rounded-xl",
+  rounded: "rounded-lg",
   square: "rounded-none",
   circle: "rounded-full",
 };
@@ -27,7 +27,7 @@ export default function A2UIImage({
   variant = "rounded",
 }: A2UIImageProps) {
   return (
-    <div className={`overflow-hidden ${shapeMap[variant] || "rounded-xl"} bg-slate-100`}>
+    <div className={`overflow-hidden ${shapeMap[variant] || "rounded-lg"} bg-surface-container`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={url}

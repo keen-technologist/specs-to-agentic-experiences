@@ -215,25 +215,89 @@ const DESIGN_SYSTEM_CSS = `
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
   }
+
+  /* Form controls — design system styled */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-container-high);
+    outline: none;
+    margin: var(--sp-2) 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--primary);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: none;
+    cursor: pointer;
+  }
+  input[type="number"], input[type="text"], select {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.875rem;
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--radius-md);
+    background: var(--surface-container-low);
+    color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  input[type="number"]:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--primary);
+  }
+
+  /* Control group layout helper */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .control-group .label-sm {
+    margin-bottom: 0;
+  }
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+  }
 `;
 
-const RESIZE_BRIDGE_JS = `
+function resizeBridgeJS(widgetId?: string): string {
+  const id = widgetId ? `'${widgetId}'` : "null";
+  return `
 <script>
   const ro = new ResizeObserver(entries => {
     for (const entry of entries) {
       const height = entry.target.scrollHeight;
-      window.parent.postMessage({ type: 'widget-resize', height }, '*');
+      window.parent.postMessage({ type: 'widget-resize', widgetId: ${id}, height }, '*');
     }
   });
   ro.observe(document.body);
-  // Initial report
   window.addEventListener('load', () => {
-    window.parent.postMessage({ type: 'widget-resize', height: document.body.scrollHeight }, '*');
+    window.parent.postMessage({ type: 'widget-resize', widgetId: ${id}, height: document.body.scrollHeight }, '*');
   });
-</script>
-`;
+</script>`;
+}
 
-export function assembleDocument(htmlFragment: string): string {
+export function assembleDocument(htmlFragment: string, widgetId?: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -246,7 +310,31 @@ export function assembleDocument(htmlFragment: string): string {
 </head>
 <body>
 ${htmlFragment}
-${RESIZE_BRIDGE_JS}
+<script>
+  // Design system Chart.js defaults — "Engineering Editorial" palette
+  if (typeof Chart !== 'undefined') {
+    const palette = ['#003ec7','#0052ff','#4459a8','#95aafe','#952200','#16a34a','#737688','#b7c4ff','#bf3003','#d97706'];
+    Chart.defaults.backgroundColor = palette;
+    Chart.defaults.borderColor = 'rgba(195,197,217,0.15)';
+    Chart.defaults.color = '#434656';
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.pointStyleWidth = 8;
+    Chart.defaults.plugins.legend.labels.padding = 16;
+    Chart.defaults.plugins.tooltip.backgroundColor = '#1a1c1f';
+    Chart.defaults.plugins.tooltip.titleFont = { family: "'Inter', sans-serif", weight: '600' };
+    Chart.defaults.plugins.tooltip.cornerRadius = 6;
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.scale.grid = { color: 'rgba(195,197,217,0.15)', drawBorder: false };
+    Chart.defaults.scale.ticks = { color: '#434656', font: { size: 11 } };
+    // Override datasets: apply palette colors
+    Chart.defaults.datasets.bar.backgroundColor = palette;
+    Chart.defaults.datasets.doughnut.backgroundColor = palette;
+    Chart.defaults.datasets.pie.backgroundColor = palette;
+  }
+</script>
+${resizeBridgeJS(widgetId)}
 </body>
 </html>`;
 }

@@ -9,6 +9,9 @@ import { captureScreenContext } from "@/lib/webmcp-context";
 import LegacyDashboard from "@/components/dashboard/LegacyDashboard";
 import InterruptPanel from "@/components/catalog/InterruptPanel";
 import WebMCPBridge from "@/components/webmcp/WebMCPBridge";
+import ModeNav from "@/components/ModeNav";
+import SpecConsumption from "@/components/SpecConsumption";
+import CopyablePrompt from "@/components/CopyablePrompt";
 
 export default function ExistingScreensPage() {
   const [filters, setFilters] = useState({ status: "all", minAmount: "" });
@@ -118,60 +121,68 @@ export default function ExistingScreensPage() {
         title: "Banking Copilot",
         initial: "I can see your dashboard. Ask me anything — e.g. \"Select all high-risk transactions and send a report to the CFO.\"",
       }}
+      icons={{
+        activityIcon: (
+          <div className="flex items-center gap-2">
+            <span className="copilotKitActivityDot" style={{ animationDelay: "0s" }} />
+            <span className="copilotKitActivityDot" style={{ animationDelay: "0.2s" }} />
+            <span className="copilotKitActivityDot" style={{ animationDelay: "0.4s" }} />
+            <span className="text-xs text-on-surface-variant ml-1">Working on it…</span>
+          </div>
+        ),
+      }}
       clickOutsideToClose={false}
     >
       <div className="flex flex-col flex-1">
-        <div className="border-b border-slate-200 bg-white px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="text-slate-400 hover:text-slate-600 text-sm">
-              Home
-            </Link>
-            <span className="text-slate-300">/</span>
-            <span className="text-slate-400 text-sm">Act 2: The UX Spectrum</span>
-            <span className="text-slate-300">/</span>
-            <h1 className="text-lg font-semibold">Existing Screens</h1>
-          </div>
-          <span className="text-[10px] px-2 py-1 rounded bg-amber-50 text-amber-600 font-medium uppercase tracking-wide">
-            Act 2 · Existing Screens
-          </span>
-        </div>
-
-        <div className="flex-1 p-6 space-y-6">
-          <div className="max-w-3xl">
-            <h2 className="text-xl font-bold text-slate-800 mb-2">
-              The Agent Meets the UI Where It Is
-            </h2>
-            <p className="text-sm text-slate-600">
-              Not everything gets rebuilt. The existing transaction dashboard stays
-              exactly as-is — the agent reads its live context via WebMCP and compresses
-              multi-step workflows (filter, select, act) into a single conversational
-              turn. This is how agents add value to screens that already exist.
+        {/* Hero — matching Foundation style */}
+        <header className="px-8 md:px-20 pt-16 pb-12 bg-surface">
+          <div className="max-w-5xl">
+            <div className="flex items-center justify-between mb-6">
+              <span className="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-primary">
+                Act 2 · Existing Screens
+              </span>
+              <ModeNav active="existing" />
+            </div>
+            <h1 className="text-[2rem] md:text-[2.5rem] font-extrabold leading-[1.1] tracking-tighter text-on-surface mb-6">
+              The Agent Meets the UI{" "}
+              <span className="text-primary">Where It Is</span>
+            </h1>
+            <p className="text-[0.9375rem] text-on-surface-variant font-light max-w-3xl leading-[1.6]">
+              This dashboard predates the spec. The agent doesn&apos;t consume any
+              spec layers — it reads the screen&apos;s live context via WebMCP and
+              compresses multi-step workflows into a single conversational turn.
+              No spec required.
             </p>
           </div>
+        </header>
+
+        <div className="flex-1 px-8 md:px-20 py-14 bg-surface-container-low space-y-10">
+          <div className="max-w-5xl mx-auto space-y-10">
+          <SpecConsumption mode="existing" />
 
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wide text-amber-600 mb-1">
+            <div className="rounded-lg bg-primary-container p-3">
+              <div className="text-[10px] font-bold uppercase tracking-wide text-on-primary-container mb-1">
                 Filter + Select
               </div>
-              <p className="text-xs text-amber-500 italic">
-                &quot;Show me only pending transactions and select the high-risk ones&quot;
+              <p className="text-xs text-on-primary-container/70 italic">
+                <CopyablePrompt text="Show me only pending transactions and select the high-risk ones" />
               </p>
             </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wide text-amber-600 mb-1">
+            <div className="rounded-lg bg-primary-container p-3">
+              <div className="text-[10px] font-bold uppercase tracking-wide text-on-primary-container mb-1">
                 Multi-step Workflow
               </div>
-              <p className="text-xs text-amber-500 italic">
-                &quot;Select all high-risk transactions and send a report to the CFO&quot;
+              <p className="text-xs text-on-primary-container/70 italic">
+                <CopyablePrompt text="Select all high-risk transactions and send a report to the CFO" />
               </p>
             </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wide text-amber-600 mb-1">
+            <div className="rounded-lg bg-primary-container p-3">
+              <div className="text-[10px] font-bold uppercase tracking-wide text-on-primary-container mb-1">
                 Form Fill
               </div>
-              <p className="text-xs text-amber-500 italic">
-                &quot;Fill the form to escalate TXN-001 to compliance with a note&quot;
+              <p className="text-xs text-on-primary-container/70 italic">
+                <CopyablePrompt text="Fill the form to escalate TXN-001 to compliance with a note" />
               </p>
             </div>
           </div>
@@ -194,11 +205,11 @@ export default function ExistingScreensPage() {
           />
 
           {auditLog.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <h3 className="text-sm font-semibold text-slate-700 mb-2">Audit Trail</h3>
+            <div className="rounded-xl border-outline-variant/15 bg-surface-container-lowest p-4">
+              <h3 className="text-sm font-semibold text-on-surface mb-2">Audit Trail</h3>
               <div className="space-y-1">
                 {auditLog.map((entry, i) => (
-                  <div key={i} className="text-xs text-slate-600 font-mono bg-slate-50 px-3 py-1.5 rounded">
+                  <div key={i} className="text-xs text-on-surface-variant font-mono bg-surface-container-low px-3 py-1.5 rounded">
                     {entry}
                   </div>
                 ))}
@@ -207,12 +218,13 @@ export default function ExistingScreensPage() {
           )}
 
           <div className="flex justify-between pt-2">
-            <Link href="/generative-ux" className="text-sm text-slate-500 hover:text-blue-600 transition">
+            <Link href="/generative-ux" className="text-sm text-on-surface-variant hover:text-primary transition">
               ← Generated
             </Link>
-            <Link href="/mcp-apps" className="text-sm text-slate-500 hover:text-blue-600 transition">
+            <Link href="/mcp-apps" className="text-sm text-on-surface-variant hover:text-primary transition">
               Next: Act 3 — Inbound Interop →
             </Link>
+          </div>
           </div>
         </div>
       </div>
